@@ -1,0 +1,4 @@
+name: HTT
+include: src
+depend: cubical
+flags: --cubical --safe --no-import-sorts -WnoUnsupportedIndexedMatch --guardedness
