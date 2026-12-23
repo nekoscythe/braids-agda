@@ -175,18 +175,21 @@ private
   onSet n = braidAction (F (suc n) , isSetFree) (stepEquiv n) (step-commute n) (step-braid n)
 
 infixl 25 _◂_
-_◂_ : F (suc n) → B n → F (suc n)
-g ◂ b = equivFun (fst (onSet _) b) g
 
-◂-1 : (g : F (suc n)) → g ◂ refl ≡ g
-◂-1 = transportRefl
+-- The definition is hidden (opaque): from here on, only the three laws are used.
+opaque
+  _◂_ : F (suc n) → B n → F (suc n)
+  g ◂ b = equivFun (fst (onSet _) b) g
 
-◂-∙ : (g : F (suc n)) (b c : B n) → g ◂ (b ∙ c) ≡ g ◂ b ◂ c
-◂-∙ {n} g b c = cong (λ e → equivFun e g) (IsGroupHom.pres· (snd (onSet n)) b c)
+  ◂-1 : (g : F (suc n)) → g ◂ refl ≡ g
+  ◂-1 = transportRefl
 
-◂-σ : (g : F (suc n)) (i : Fin n) → g ◂ σ i ≡ step n i g
-◂-σ {n} g i = cong (λ e → equivFun e g)
-  (braidAction-σ (F (suc n) , isSetFree) (stepEquiv n) (step-commute n) (step-braid n) i)
+  ◂-∙ : (g : F (suc n)) (b c : B n) → g ◂ (b ∙ c) ≡ g ◂ b ◂ c
+  ◂-∙ {n} g b c = cong (λ e → equivFun e g) (IsGroupHom.pres· (snd (onSet n)) b c)
+
+  ◂-σ : (g : F (suc n)) (i : Fin n) → g ◂ σ i ≡ step n i g
+  ◂-σ {n} g i = cong (λ e → equivFun e g)
+    (braidAction-σ (F (suc n) , isSetFree) (stepEquiv n) (step-commute n) (step-braid n) i)
 
 ◂-sym : (g : F (suc n)) (b : B n) → g ◂ b ◂ sym b ≡ g
 ◂-sym g b = sym (◂-∙ g b (sym b)) ∙ cong (g ◂_) (GroupStr.·InvR (snd (BraidGroup _)) b) ∙ ◂-1 g
@@ -237,5 +240,5 @@ AutGroup G = makeGroup {G = GroupEquiv G G} idGroupEquiv compGroupEquiv invGroup
   ext h = GroupEquiv≡ (equivEq (funExt h))
 
 artin : (n : ℕ) → GroupHom (BraidGroup n) (AutGroup (Free (suc n)))
-artin n = (λ b → fst (onSet n) b , ◂-hom b)
+artin n = (λ b → isoToEquiv (iso (_◂ b) (_◂ sym b) (λ g → sym-◂ g b) (λ g → ◂-sym g b)) , ◂-hom b)
   , makeIsGroupHom λ b c → GroupEquiv≡ (equivEq (funExt λ g → ◂-∙ g b c))
