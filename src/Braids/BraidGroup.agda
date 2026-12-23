@@ -49,27 +49,37 @@ data BB (n : ℕ) : Type where
   braid     : ∀ i j (a : Adj i j) → Square (σ j) (σ i) (pair i j a) (pair i j a)
   trunc     : isGroupoid (BB n)
 
--- To prove a proposition for every point of BB n, prove it for base.
-BB-elimProp : {P : BB n → Type} → (∀ x → isProp (P x)) → P base → ∀ x → P x
-BB-elimProp {n} {P} isPropP p = go
+-- A family of sets over BB n is given by its value at base and by what each
+-- generator does.  The relations hold for free, because all squares in a set
+-- commute.
+BB-elimSet : {ℓ : Level} {P : BB n → Type ℓ} → (∀ x → isSet (P x)) → (p : P base)
+  → (∀ i → PathP (λ k → P (σ i k)) p p) → ∀ x → P x
+BB-elimSet {n} {P = P} isSetP p h = go
   where
-  loop : (q : base ≡ base) → PathP (λ k → P (q k)) p p
-  loop q = isProp→PathP (λ k → isPropP (q k)) p p
+  -- The value on pair i j is forced by the square pair-fill i j.
+  side : (i j : Fin n) (a : Adj i j) → PathP (λ k → P (pair i j a k)) p p
+  side i j a k = comp (λ l → P (pair-fill i j a k l))
+    (λ l → λ { (k = i0) → p ; (k = i1) → h j l }) (h i k)
 
   go : ∀ x → P x
   go base = p
-  go (σ i k) = loop (σ i) k
-  go (commute i j f k l) = isProp→SquareP (λ k l → isPropP (commute i j f k l))
-    (loop (σ i)) (loop (σ i)) (loop (σ j)) (loop (σ j)) k l
-  go (pair i j a k) = loop (pair i j a) k
-  go (pair-fill i j a k l) = isProp→SquareP (λ k l → isPropP (pair-fill i j a k l))
-    (loop (σ i)) (loop (pair i j a)) refl (loop (σ j)) k l
-  go (braid i j a k l) = isProp→SquareP (λ k l → isPropP (braid i j a k l))
-    (loop (pair i j a)) (loop (pair i j a)) (loop (σ j)) (loop (σ i)) k l
+  go (σ i k) = h i k
+  go (commute i j f k l) = isSet→SquareP (λ k l → isSetP (commute i j f k l))
+    (h j) (h j) (h i) (h i) k l
+  go (pair i j a k) = side i j a k
+  go (pair-fill i j a k l) = isSet→SquareP (λ k l → isSetP (pair-fill i j a k l))
+    refl (h j) (h i) (side i j a) k l
+  go (braid i j a k l) = isSet→SquareP (λ k l → isSetP (braid i j a k l))
+    (h j) (h i) (side i j a) (side i j a) k l
   go (trunc x y p q r s i j k) =
-    isOfHLevel→isOfHLevelDep 3 (λ x → isProp→isOfHLevelSuc 2 (isPropP x))
+    isOfHLevel→isOfHLevelDep 3 (λ x → isSet→isGroupoid (isSetP x))
       (go x) (go y) (cong go p) (cong go q) (cong (cong go) r) (cong (cong go) s)
       (trunc x y p q r s) i j k
+
+-- To prove a proposition for every point of BB n, prove it for base.
+BB-elimProp : {P : BB n → Type} → (∀ x → isProp (P x)) → P base → ∀ x → P x
+BB-elimProp isPropP p = BB-elimSet (λ x → isProp→isSet (isPropP x)) p
+  λ i → isProp→PathP (λ k → isPropP (σ i k)) p p
 
 BB-connected : (x : BB n) → ∥ base ≡ x ∥₁
 BB-connected = BB-elimProp (λ _ → squash₁) ∣ refl ∣₁

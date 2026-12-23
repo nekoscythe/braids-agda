@@ -33,6 +33,7 @@ open import Cubical.HITs.PropositionalTruncation using (∣_∣₁)
 
 open import Braids.AdjacentSwaps
 open import Braids.BraidGroup
+open import Braids.Actions
 
 private variable
   n : ℕ
@@ -41,66 +42,28 @@ private variable
 -- The strands, as a family of sets over BB n
 -- ---------------------------------------------------------------------------
 
-private
-  -- Two ways round a square of equivalences agree, so their paths do.
-  uaSquare : {A B C D : Type} (p : A ≃ B) (s : B ≃ D) (r : A ≃ C) (q : C ≃ D)
-    → (∀ x → equivFun s (equivFun p x) ≡ equivFun q (equivFun r x))
-    → Square (ua r) (ua s) (ua p) (ua q)
-  uaSquare p s r q h = compPath→Square
-    (sym (uaCompEquiv p s) ∙∙ cong ua (equivEq (funExt h)) ∙∙ uaCompEquiv r q)
-
-  uaTriangle : {A B C : Type} (p : A ≃ B) (s : B ≃ C)
-    → Square refl (ua s) (ua p) (ua (p ∙ₑ s))
-  uaTriangle p s = compPath→Square (sym (uaCompEquiv p s) ∙ lUnit _)
-
-  strandSet : ℕ → hSet ℓ-zero
-  strandSet n = Fin (suc n) , isSetFin
-
-  strandPath : Fin (suc n) ≃ Fin (suc n) → strandSet n ≡ strandSet n
-  strandPath e = TypeOfHLevel≡ 2 (ua e)
-
-  -- A square of sets is a square of the underlying types.
-  hSetSquare : {A B C D : hSet ℓ-zero} {p : A ≡ B} {q : B ≡ D} {r : C ≡ D} {s : A ≡ C}
-    → Square (cong fst p) (cong fst r) (cong fst s) (cong fst q)
-    → Square p r s q
-  hSetSquare = ΣSquareSet (λ _ → isProp→isSet isPropIsSet)
-
 -- Over base the strands are Fin (suc n), and going round σ i swaps i and i+1.
+-- The squares over the relations are drawn in Braids.Actions.
 strands : BB n → hSet ℓ-zero
-strands {n} base = strandSet n
-strands (σ i k) = strandPath (swap i) k
-strands (commute i j f k l) = hSetSquare
-  {p = strandPath (swap j)} {q = strandPath (swap i)}
-  {r = strandPath (swap j)} {s = strandPath (swap i)}
-  (uaSquare (swap i) (swap j) (swap j) (swap i) (swap-commute i j f)) k l
-strands (pair i j a k) = strandPath (swap i ∙ₑ swap j) k
-strands (pair-fill i j a k l) = hSetSquare
-  {p = refl} {q = strandPath (swap i ∙ₑ swap j)}
-  {r = strandPath (swap j)} {s = strandPath (swap i)}
-  (uaTriangle (swap i) (swap j)) k l
-strands (braid i j a k l) = hSetSquare
-  {p = strandPath (swap j)} {q = strandPath (swap i ∙ₑ swap j)}
-  {r = strandPath (swap i)} {s = strandPath (swap i ∙ₑ swap j)}
-  (uaSquare (swap i ∙ₑ swap j) (swap i) (swap j) (swap i ∙ₑ swap j) (swap-braid i j a)) k l
-strands (trunc x y p q r s i j k) =
-  isGroupoidHSet _ _ _ _ (cong (cong strands) r) (cong (cong strands) s) i j k
+strands {n} = actionFamily (Fin (suc n) , isSetFin) swap swap-commute swap-braid
 
 -- ---------------------------------------------------------------------------
 -- The permutation map
 -- ---------------------------------------------------------------------------
 
+permutation : (n : ℕ) → GroupHom (BraidGroup n) (FinSymGroup (suc n))
+permutation n = braidAction (Fin (suc n) , isSetFin) swap swap-commute swap-braid
+
+-- Carry a strand along b.
 permOf : B n → Fin (suc n) ≃ Fin (suc n)
 permOf b = substEquiv (λ x → ⟨ strands x ⟩) b
 
 permOf-∙ : (p q : B n) → permOf (p ∙ q) ≡ permOf p ∙ₑ permOf q
-permOf-∙ p q = equivEq (funExt (substComposite (λ x → ⟨ strands x ⟩) p q))
-
-permutation : (n : ℕ) → GroupHom (BraidGroup n) (FinSymGroup (suc n))
-permutation n = permOf , makeIsGroupHom permOf-∙
+permOf-∙ {n} = IsGroupHom.pres· (snd (permutation n))
 
 -- Generator i goes to the swap of i and i+1.
 permOf-σ : (i : Fin n) → permOf (σ i) ≡ swap i
-permOf-σ i = equivEq (funExt (uaβ (swap i)))
+permOf-σ = braidAction-σ (Fin (suc _) , isSetFin) swap swap-commute swap-braid
 
 -- A check by computation that would fail for the other order of composition:
 -- on three strands, σ₀ ∙ σ₁ takes strand 0 to 1 and then to 2, while σ₁ ∙ σ₀
