@@ -163,6 +163,15 @@ module _ {n : ℕ} (Q : B n → Type) (isPropQ : ∀ b → isProp (Q b))
   braidInduction : ∀ b → Q b
   braidInduction b = transport (λ k → ⟨ Q̂ (b k) (λ j → b (j ∧ k)) ⟩) Q1
 
+-- The same for a property that defines a subgroup.
+subgroupInduction : (Q : B n → Type) → (∀ b → isProp (Q b))
+  → Q refl → (∀ i → Q (σ i)) → (∀ b c → Q b → Q c → Q (b ∙ c)) → (∀ b → Q b → Q (sym b))
+  → ∀ b → Q b
+subgroupInduction Q isPropQ Q1 Qσ Q∙ Q⁻ = braidInduction Q isPropQ Q1
+  (λ i b q → Q∙ b (σ i) q (Qσ i))
+  (λ i b q → subst Q (sym (assoc _ _ _) ∙ cong (b ∙_) (rCancel (σ i)) ∙ sym (rUnit b))
+    (Q∙ (b ∙ σ i) (sym (σ i)) q (Q⁻ (σ i) (Qσ i))))
+
 -- ---------------------------------------------------------------------------
 -- The universal property
 -- ---------------------------------------------------------------------------
