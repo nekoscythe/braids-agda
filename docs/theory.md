@@ -123,3 +123,76 @@ x₀ must also change the copy at f. It only does that at 1, so f = 1, and b = 1
 It follows that equality of braids is decidable (`discreteBraid`): compare what the
 two braids do to each letter. The action is marked `opaque` to keep checking fast,
 so Agda will not run this on examples unless `_◂_` is unfolded.
+
+## 6. Braids as programs
+
+A program is a list of letters: `over i` crosses strands i and i+1, and `under i`
+undoes this. Its meaning `⟦ w ⟧` is a braid, and every braid is the meaning of
+some program (`program`).
+
+Put a set X over `base` as in section 2. There are two ways to use a program on a
+point of X: follow the letters one at a time (`run`), or carry the point along the
+braid (`carry`). They agree:
+
+                  run w
+             X — — — — — > X
+             ^             ^
+          id |             | id
+             |             |
+             X — — — — — > X
+               carry ⟦ w ⟧
+
+`carry` is what we prove things about, and it does not depend on how the braid is
+written. `run` is what Agda evaluates. This matters in practice: transport gets
+several times slower with each letter, while the cost of `run` grows roughly in
+proportion to the length of the program.
+
+## 7. A qubit from three Fibonacci anyons
+
+The information is not in the braid. It is in the joint quantum state of the
+anyons, and the braid is the program that changes it.
+
+Bring the first two of three Fibonacci anyons together, and the outcome is 1 or τ.
+A state gives each outcome a complex number, so it is a row `(x , y)`. Then
+`σ₀` multiplies each entry by a phase (the matrix R), and `σ₁` does the same after
+a change of basis F, so it is F R F. The braid relation for the two gates is this
+square, and Agda checks it by multiplying the matrices:
+
+                 · G₀G₁
+          Row — — — — — > Row
+           ^               ^
+      · G₁ |               | · G₀            G₀ = R,  G₁ = F R F
+           |               |
+          Row — — — — — > Row
+                 · G₀G₁
+
+**Exact numbers.** With ζ = exp(2πi/5) and τ = ζ + ζ⁻¹ = (√5 - 1)/2 we have
+τ² = 1 - τ and ζ² = τζ - 1. So two steps of adding a root of a quadratic equation
+(`Quadratic`) lead from ℤ to all the numbers we need, and each one is four
+integers. The usual F contains √τ. Measuring the second amplitude in units of √τ
+removes it, and the total probability becomes |x|² + τ|y|².
+
+**Every braid is unitary** (`braids-are-unitary`). It is enough to check the two
+gates, because the generators generate.
+
+**A NOT gate.** The program σ₁² σ₀⁻⁴ σ₁² σ₀⁻⁴ σ₁² σ₀⁻⁴ σ₁² swaps the two outcomes,
+with an error probability of exactly τ²⁴, about 0.00001 (`NOT-error`). It was found
+by a computer search outside Agda. It is a pure braid (`NOT-pure`).
+
+**Different braids can be the same gate.** σ₀¹⁰ does nothing to the qubit, but it
+is not the trivial braid (`same-gate`, `different-braids`). So this action is not
+faithful, unlike Artin's.
+
+## 8. How this relates to the literature
+
+- The numbers and gates are those of Nayak, Simon, Stern, Freedman and Das Sarma,
+  [Non-Abelian anyons and topological quantum computation](https://arxiv.org/abs/0707.1889).
+- Myers, Sati and Schreiber,
+  [Topological Quantum Gates in Homotopy Type Theory](https://arxiv.org/abs/2303.02382),
+  also describe a gate as transport, but in a family over the *pure* braid group
+  that they build from the map that forgets strands. Here the gates are given by
+  matrices instead. That construction is not done here; the map that forgets
+  strands is the next step towards it.
+- Later work of Sati and Schreiber looks at other anyons and other groups of gates.
+  `Braids/Representations.agda` works for any commutative ring and any number of
+  strands, so other gates given by two by two matrices can be put in the same way.

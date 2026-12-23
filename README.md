@@ -2,8 +2,9 @@
 
 Braid groups in Cubical Agda. The two main results are the short exact sequence
 1 → P → B → S → 1 and Artin's theorem that the braid group acts faithfully on a
-free group. [docs/theory.md](docs/theory.md) explains the ideas and draws the
-squares.
+free group. Braids can also be run as programs on one qubit made of three Fibonacci
+anyons, with exact results. [docs/theory.md](docs/theory.md) explains the ideas and
+draws the squares.
 
 **`n` counts generators, not strands.** There are `n+1` strands, so
 `BraidGroup n` is the textbook's braid group on `n+1` strands and it maps to
@@ -40,6 +41,25 @@ The library's `isInjective` means that the kernel is trivial. The second form
 says that two braids are equal as soon as they do the same to each of the `n+1`
 letters.
 
+## Running a braid program
+
+A program is a list of letters `over i` and `under i`. In
+`src/Braids/Fibonacci.agda`, `run` gives the exact state of the qubit after a
+program, and `runMatrix` gives the exact gate:
+
+```agda
+-- σ₁² σ₀⁻⁴ σ₁² σ₀⁻⁴ σ₁² σ₀⁻⁴ σ₁²
+NOT-error : prob-1 (run state-1 NOT) ≡ τ^ 24
+NOT-error = refl
+
+braids-are-unitary : ∀ b v w → inner (carry v b) (carry w b) ≡ inner v w
+```
+
+To try your own, open that file in an editor and normalise a term such as
+`runMatrix (over fzero ∷ under (fsuc fzero) ∷ [])`. A number is printed as
+`(a , b) , (c , d)`, which means (a + bτ) + (c + dτ)ζ, with ζ = exp(2πi/5) and
+τ = (√5 - 1)/2. Agda writes negative numbers as `negsuc n`, which means -(n+1).
+
 ## What is defined
 
 | Name | Meaning | File |
@@ -54,6 +74,11 @@ letters.
 | `forget n` | the homomorphism from pure braids to braids that drops the labelling | `Braids/PureBraidGroup.agda` |
 | `g ◂ b`, `artin n` | Artin's action on words in `n+1` letters: `σ i` sends `xᵢ` to `xᵢ xᵢ₊₁ xᵢ⁻¹` and `xᵢ₊₁` to `xᵢ` | `Braids/ArtinAction.agda` |
 | `push`, `add`, `slide` | the three pieces of a combed braid | `Braids/Combing.agda` |
+| `Program n`, `⟦ w ⟧` | braid words, and the braid of a word | `Braids/Programs.agda` |
+| `run`, `carry` | what a program or a braid does to a point of a set | `Braids/Programs.agda` |
+| `Quadratic` | a commutative ring with a root of z² = pz + q added | `Braids/Quadratic.agda` |
+| `gate` | the two gates of three Fibonacci anyons | `Braids/FibonacciGates.agda` |
+| `matrix b`, `runMatrix w` | the gate of a braid, and of a program | `Braids/Representations.agda` |
 
 ## What is proved
 
@@ -115,6 +140,23 @@ About Artin's action, in `src/Braids/ArtinAction.agda`, `Combing.agda` and
 | `artin-injective`, `artin-faithful` | Artin's action is faithful |
 | `discreteBraid` | it can be decided whether two braids are equal |
 
+About programs and gates, in `src/Braids/Programs.agda`, `Representations.agda` and
+`Fibonacci.agda`:
+
+| Name | Statement |
+| --- | --- |
+| `program` | every braid is the braid of some program |
+| `run-correct` | running a program is the same as carrying the point along its braid |
+| `matrix-∙` | the matrix of a product is the product of the matrices |
+| `braids-are-unitary`, `total-preserved` | every braid is a unitary gate and keeps the total probability |
+| `same-by-running` | two programs are the same gate if Agda gets the same matrix for both |
+| `NOT-error`, `NOT-error'` | the NOT program fails with probability exactly τ²⁴ |
+| `NOT-pure` | the NOT program is a pure braid |
+| `same-gate`, `different-braids` | σ₀¹⁰ does nothing to the qubit but is not the trivial braid |
+
+As a check of the definitions, `src/Braids/TwoStrands.agda` proves that the braid
+group on two strands is ℤ (`BraidGroup₂≅ℤ`).
+
 ## What is not proved
 
 - Which automorphisms of the free group come from braids. (Artin's answer: those
@@ -123,6 +165,8 @@ About Artin's action, in `src/Braids/ArtinAction.agda`, `Combing.agda` and
 - That the pieces of a combed braid are unique, and so that the pure braid group
   splits as a semidirect product. Only existence is proved.
 - Generators and relations for the pure braid group.
+- That braid programs come as close as you like to every gate on the qubit. Gates on
+  two qubits are not treated.
 - Any link with geometric braids or configuration spaces.
 - The case of zero strands, which this numbering leaves out.
 
@@ -134,4 +178,4 @@ Needs Agda 2.8.0 and [cubical](https://github.com/agda/cubical) at commit
     agda src/Braids.agda
 
 This checks every file. The first run also checks the parts of cubical it uses
-and takes a few minutes; after that it takes about 40 seconds.
+and takes a few minutes; after that it takes about a minute.
