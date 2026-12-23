@@ -22,6 +22,7 @@ module Braids.ArtinFaithful where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv
+open import Cubical.Foundations.Function using (_∘_)
 open import Cubical.Foundations.GroupoidLaws
 open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Isomorphism
@@ -297,10 +298,14 @@ letter≢1 {m} w j p = snotz (injPos (sym (cong winding letter)))
 -- THEOREM (Artin).  A braid that fixes every word is trivial.
 fixes-all→1 : (n : ℕ) (b : B n) → (∀ g → g ◂ b ≡ g) → b ≡ refl
 fixes-all→1 zero b _ = braidInduction (_≡ refl) (λ b → trunc _ _ b refl) refl (λ ()) (λ ()) b
-fixes-all→1 (suc n) b fixes = PT.rec (trunc _ _ b refl) (λ c → PT.rec (trunc _ _ b refl) (finish c) (winds-push (fst (fst (snd (snd c)))))) (comb b)
+fixes-all→1 (suc n) b fixes = PT.rec (trunc _ _ b refl)
+  (λ (k , h , (f , b' , h≡) , b≡) → PT.rec (trunc _ _ b refl)
+    (finish k f b' (b≡ ∙ cong (_∙ slide (suc n) k) h≡)) (winds-push f))
+  (comb b)
   where
-  finish : (c : Comb n b) → Winds n (fst (fst (snd (snd c)))) (push (fst (fst (snd (snd c))))) → b ≡ refl
-  finish (fsuc j , h , (f , b' , h≡) , b≡) (w , p , _) = ⊥.rec (letter≢1 (forget₀ u) j
+  finish : (k : Fin (suc (suc n))) (f : F (suc n)) (b' : B n)
+    → b ≡ (push f ∙ add b') ∙ slide (suc n) k → Winds n f (push f) → b ≡ refl
+  finish (fsuc j) f b' b≡ (w , p , _) = ⊥.rec (letter≢1 (forget₀ u) j
     (cong forget₀ (sym (fixes x₀) ∙ moved)))
     where
     s = slide (suc n) (fsuc j)
@@ -308,15 +313,15 @@ fixes-all→1 (suc n) b fixes = PT.rec (trunc _ _ b refl) (λ c → PT.rec (trun
     -- Step 1.
     moved : x₀ ◂ b ≡ conj u (η (fsuc j))
     moved =
-      x₀ ◂ b                              ≡⟨ cong (x₀ ◂_) (b≡ ∙ cong (_∙ s) h≡) ∙ ◂-∙ x₀ _ s ⟩
+      x₀ ◂ b                              ≡⟨ cong (x₀ ◂_) b≡ ∙ ◂-∙ x₀ (push f ∙ add b') s ⟩
       x₀ ◂ (push f ∙ add b') ◂ s          ≡⟨ cong (_◂ s) (◂-∙ x₀ (push f) (add b') ∙ cong (_◂ add b') p) ⟩
       conj w x₀ ◂ add b' ◂ s              ≡⟨ cong (_◂ s) (◂-conj (add b') w x₀ ∙ cong (conj (w ◂ add b')) (add-x₀ b')) ⟩
       conj (w ◂ add b') x₀ ◂ s            ≡⟨ ◂-conj s (w ◂ add b') x₀ ∙ cong (conj u) (slide-x₀ (suc n) (fsuc j)) ⟩
       conj u (η (fsuc j))                 ∎
-  finish (fzero , h , (f , b' , h≡) , b≡) (w , p , q) = b≡push ∙ cong (push {n}) f≡1
+  finish fzero f b' b≡ (w , p , q) = b≡push ∙ cong (push {n}) f≡1
     where
     b≡' : b ≡ push f ∙ add b'
-    b≡' = b≡ ∙ sym (rUnit h) ∙ h≡
+    b≡' = b≡ ∙ sym (rUnit _)
 
     -- Step 2.
     b'≡1 : b' ≡ refl
@@ -343,3 +348,16 @@ artin-injective n b p = fixes-all→1 n b λ g → cong (λ e → equivFun (fst 
 artin-faithful : (b c : B n) → (∀ k → η k ◂ b ≡ η k ◂ c) → b ≡ c
 artin-faithful {n} b c h = GroupTheory.invUniqueL (BraidGroup n) (fixes-all→1 n (b ∙ sym c) λ g →
   ◂-∙ g b (sym c) ∙ cong (_◂ sym c) (agreeOn (◂Hom b) (◂Hom c) h g) ∙ ◂-sym g c)
+
+-- So it can be decided whether two braids are equal: compare what they do to the
+-- n+1 letters.
+discreteBraid : Discrete (B n)
+discreteBraid {n} b c = mapDec (artin-faithful b c) (λ ¬h p → ¬h λ k → cong (η k ◂_) p)
+  (decideAll (suc n) (λ k → (η k ◂ b) ≟ (η k ◂ c)))
+  where
+  decideAll : (m : ℕ) {P : Fin m → Type} → (∀ k → Dec (P k)) → Dec (∀ k → P k)
+  decideAll zero d = yes λ ()
+  decideAll (suc m) d with d fzero | decideAll m (d ∘ fsuc)
+  ... | yes p | yes q = yes λ { fzero → p ; (fsuc k) → q k }
+  ... | no ¬p | _     = no λ h → ¬p (h fzero)
+  ... | yes _ | no ¬q = no λ h → ¬q (h ∘ fsuc)

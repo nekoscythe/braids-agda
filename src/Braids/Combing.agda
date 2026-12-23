@@ -43,6 +43,17 @@ private
   module C {n : ℕ} = Conj (BraidGroup n)
 open C using (conj)
 
+-- Seen from above, with the strands as points on a line:
+--
+--     push (η j)      > — — — — — — — — .
+--                   0 < — — — — — .     |          around strand j+1 only, and
+--                                 | j+1 |          back on the same side of 1, 2
+--                       1     2   ' — — '
+--
+--     add b'        0     [ 1   2   · · ·   n+1 ]      b' acts in the box
+--
+--     slide k       0 — — — — — — — > k                1, ..., k move back by one
+
 -- ---------------------------------------------------------------------------
 -- add: one more strand, in front, that does not move
 -- ---------------------------------------------------------------------------
@@ -123,15 +134,20 @@ pushHom n = onLetters (around n)
 push : F (suc n) → B (suc n)
 push {n} = fst (pushHom n)
 
--- Pushing around a raised word.
+-- Pushing around a raised word.  The equation is this square of braids:
+--
+--              push (shift f)
+--             ∙ — — — — — — — > ∙
+--             ^                 ^
+--          σ₀ |                 | σ₀      σ₀ · push (shift f) = add (push f) · σ₀
+--             |                 |
+--             ∙ — — — — — — — > ∙
+--                add (push f)
 push-shift : (n : ℕ) (f : F (suc n)) → push {suc n} (shift f) ≡ conj (sym σ₀) (add (push {n} f))
 push-shift n = agreeOn (compGroupHom (shiftHom (suc n)) (pushHom (suc n)))
   (compGroupHom (compGroupHom (pushHom n) (addHom (suc n))) (conjHom (sym σ₀))) λ _ → refl
 
 private
-  push-conj : (f g : F (suc n)) → push {n} (Conj.conj (Free (suc n)) f g) ≡ conj (push {n} f) (push {n} g)
-  push-conj f g = refl
-
   -- Moving the other strands by σ i changes the word by Artin's action.
   move-σ : (n : ℕ) (i : Fin n) (j : Fin (suc n))
     → conj (σ (fsuc i)) (push {n} (image n i j)) ≡ around n j
@@ -195,6 +211,14 @@ private
 
 -- Moving the other strands by any braid b changes the word by Artin's action:
 --     add b · push (f ◂ b) · (add b)⁻¹  =  push f
+--
+--                push (f ◂ b)
+--             ∙ — — — — — — — > ∙
+--             ^                 ^
+--       add b |                 | add b
+--             |                 |
+--             ∙ — — — — — — — > ∙
+--                   push f
 move : (b : B n) (f : F (suc n)) → conj (add b) (push {n} (f ◂ b)) ≡ push {n} f
 move {n} = subgroupInduction _ (λ b → isPropΠ λ f → trunc _ _ _ _)
   (λ f → C.1-conj _ ∙ cong push (◂-1 f))

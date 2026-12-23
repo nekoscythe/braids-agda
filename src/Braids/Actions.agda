@@ -159,7 +159,16 @@ module _ {n : ℕ} (Q : B n → Type) (isPropQ : ∀ b → isProp (Q b))
     Q̂ : (x : BB n) → base ≡ x → hProp ℓ-zero
     Q̂ = BB-elimSet (λ x → isSetΠ λ _ → isSetHProp) Q' λ i → funExtNonDep (over i)
 
-  -- Slide from refl to b along b itself.
+  -- Slide from refl to b along b itself.  At time k the path runs from base to
+  -- b k; it is the row at height k of this square:
+  --
+  --             b
+  --         ∙ — — — > ∙
+  --         ^         ^         ^
+  --    refl |         | b     k |
+  --         |         |         ∙ — >
+  --         ∙ — — — > ∙           j
+  --            refl
   braidInduction : ∀ b → Q b
   braidInduction b = transport (λ k → ⟨ Q̂ (b k) (λ j → b (j ∧ k)) ⟩) Q1
 

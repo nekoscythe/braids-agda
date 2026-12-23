@@ -63,7 +63,16 @@ forget n = cong fst , makeIsGroupHom (cong-∙ fst)
 -- Paths in PB n, and connectedness
 -- ---------------------------------------------------------------------------
 
--- A braid b joins the labelling e to the labelling e ∙ₑ permOf b.
+-- A braid b joins the labelling e to the labelling e ∙ₑ permOf b.  A path in PB n
+-- is a braid with a square of labellings over it:
+--
+--                  permOf b
+--     strands  ∙ — — — — — — > ∙  strands
+--              ^               ^
+--            e |               | f        e ∙ₑ permOf b = f
+--              |               |
+--      labels  ∙ — — — — — — > ∙  labels
+--                    id
 relabel : (b : B n) (e f : Fin (suc n) ≃ Fin (suc n))
   → e ∙ₑ permOf b ≡ f → Path (PB n) (base , e) (base , f)
 relabel b e f h = ΣPathP (b , equivPathP (funExt λ k → toPathP (funExt⁻ (cong equivFun h) k)))

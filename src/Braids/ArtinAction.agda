@@ -16,6 +16,7 @@ module Braids.ArtinAction where
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv
 open import Cubical.Foundations.Function using (_∘_)
+open import Cubical.Foundations.GroupoidLaws using (lCancel)
 open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Isomorphism
 open import Cubical.Foundations.Structure
@@ -27,12 +28,14 @@ open import Cubical.Algebra.Group
 open import Cubical.Algebra.Group.Morphisms
 open import Cubical.Algebra.Group.MorphismProperties
 open import Cubical.Algebra.SymmetricGroup using (SymGroup)
+open import Cubical.HITs.PropositionalTruncation as PT using (∥_∥₁ ; ∣_∣₁ ; squash₁)
 open import Cubical.HITs.FreeGroup using (FreeGroup ; η ; ε ; _·_ ; inv)
   renaming (rec to onLetters ; freeGroupGroup to FreeOn ; freeGroupHom≡ to agree ; trunc to isSetFree)
 
 open import Braids.AdjacentSwaps
 open import Braids.BraidGroup
 open import Braids.Actions
+open import Braids.Permutation
 open import Braids.Conjugation
 
 private variable
@@ -223,6 +226,41 @@ sym-◂ g b = ◂-sym g (sym b)
 
 ◂-conj : (b : B n) (g h : F (suc n)) → conj g h ◂ b ≡ conj (g ◂ b) (h ◂ b)
 ◂-conj b g h = ◂-· b (g · h) (inv g) ∙ cong₂ _·_ (◂-· b g h) (IsGroupHom.presinv (◂-hom b) g)
+
+-- ---------------------------------------------------------------------------
+-- The action and the permutation of a braid
+-- ---------------------------------------------------------------------------
+
+private
+  image-conj : (n : ℕ) (i : Fin n) (k : Fin (suc n))
+    → Σ[ w ∈ F (suc n) ] image n i k ≡ conj w (η (swapFun i k))
+  image-conj (suc n) fzero fzero = x₀ , refl
+  image-conj (suc n) fzero (fsuc fzero) = ε , sym (1-conj _)
+  image-conj (suc n) fzero (fsuc (fsuc k)) = ε , sym (1-conj _)
+  image-conj (suc n) (fsuc i) fzero = ε , sym (1-conj _)
+  image-conj (suc n) (fsuc i) (fsuc k) = let (w , p) = image-conj n i k in shift w , cong shift p
+
+-- A braid sends the letter k to a conjugate of the letter at the place where
+-- strand k ends.
+letter-moves : (b : B n) (k : Fin (suc n))
+  → ∥ Σ[ w ∈ F (suc n) ] η k ◂ b ≡ conj w (η (equivFun (permOf b) k)) ∥₁
+letter-moves {n} = subgroupInduction _ (λ _ → isPropΠ λ _ → squash₁)
+  (λ k → ∣ ε , ◂-1 (η k) ∙ sym (1-conj _)
+    ∙ cong (λ j → conj ε (η j)) (sym (transportRefl k)) ∣₁)
+  (λ i k → let (w , p) = image-conj n i k in
+    ∣ w , ◂-σ (η k) i ∙ p ∙ cong (λ e → conj w (η (equivFun e k))) (sym (permOf-σ i)) ∣₁)
+  (λ b c p q k → PT.rec squash₁ (λ (w , p') → PT.map (λ (v , q') → (w ◂ c) · v ,
+      (◂-∙ (η k) b c ∙ cong (_◂ c) p' ∙ ◂-conj c w (η (equivFun (permOf b) k))
+        ∙ cong (conj (w ◂ c)) q' ∙ sym (·-conj (w ◂ c) v (η (equivFun (permOf c) (equivFun (permOf b) k))))
+        ∙ cong (λ e → conj ((w ◂ c) · v) (η (equivFun e k))) (sym (permOf-∙ b c))))
+    (q (equivFun (permOf b) k))) (p k))
+  (λ b p k → let j = equivFun (permOf (sym b)) k
+                 back : equivFun (permOf b) j ≡ k
+                 back = cong (λ e → equivFun e k) (sym (permOf-∙ (sym b) b) ∙ cong permOf (lCancel b))
+                   ∙ transportRefl k in
+    PT.map (λ (w , p') → inv (w ◂ sym b) ,
+      sym (conj⁻ (sym (◂-conj (sym b) w (η k)) ∙ cong (λ i → conj w (η i) ◂ sym b) (sym back)
+        ∙ cong (_◂ sym b) (sym p') ∙ ◂-sym (η j) b))) (p j))
 
 -- ---------------------------------------------------------------------------
 -- Artin's homomorphism  B → Aut F

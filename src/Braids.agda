@@ -1,7 +1,9 @@
 {-
-Braid groups, pure braid groups, and the short exact sequence
+Braid groups, pure braid groups, the short exact sequence
 
-    1 → P → B → S → 1.
+    1 → P → B → S → 1,
+
+and Artin's faithful action of B on a free group.
 
 COUNTING.  n is the number of GENERATORS, so there are n+1 STRANDS:
 
@@ -13,9 +15,17 @@ Reading order:
 
     Braids.AdjacentSwaps    swaps of i and i+1; they generate every permutation
     Braids.BraidGroup       the braid group and its defining relations
+    Braids.Actions          how a braid acts on a set; the universal property of B
     Braids.Permutation      the homomorphism B → S; it is surjective
     Braids.PureBraidGroup   the pure braid group; it is the kernel of B → S
     this file               the short exact sequence
+
+    Braids.Conjugation      a x a⁻¹ in any group
+    Braids.ArtinAction      Artin's homomorphism  B → Aut F,  F a free group
+    Braids.Combing          every braid is  push f ∙ add b' ∙ slide k
+    Braids.ArtinFaithful    Artin's theorem: B → Aut F is injective
+
+The theory is explained in docs/theory.md.
 -}
 module Braids where
 
@@ -30,8 +40,12 @@ open import Cubical.HITs.PropositionalTruncation as PT using (∣_∣₁)
 
 open import Braids.AdjacentSwaps public
 open import Braids.BraidGroup public
+open import Braids.Actions public
 open import Braids.Permutation public
 open import Braids.PureBraidGroup public
+open import Braids.ArtinAction public using (Free ; F ; _◂_ ; artin ; letter-moves)
+open import Braids.Combing public using (push ; add ; slide ; comb)
+open import Braids.ArtinFaithful public using (artin-injective ; artin-faithful ; discreteBraid)
 
 -- The sequence 1 → N → G → Q → 1, with maps ι : N → G and π : G → Q, is short
 -- exact.  The three conditions are the library's:

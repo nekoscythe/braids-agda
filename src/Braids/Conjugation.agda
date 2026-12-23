@@ -56,8 +56,7 @@ module Conj (G : Group ℓ-zero) where
   conj⁻-conj a x = sym (·-conj (inv a) a x) ∙ cong (λ c → conj c x) (·InvL a) ∙ 1-conj x
 
   conj-conj : ∀ a b x → conj a (conj b x) ≡ conj (conj a b) (conj a x)
-  conj-conj a b x = conj-· a (a₁ b x) (inv b) ∙ cong₂ _·_ (conj-· a b x) (conj-inv a b)
-    where a₁ = _·_
+  conj-conj a b x = conj-· a (b · x) (inv b) ∙ cong₂ _·_ (conj-· a b x) (conj-inv a b)
 
   -- a x = y a  says  a x a⁻¹ = y
   →conj : ∀ {a x y} → a · x ≡ y · a → conj a x ≡ y

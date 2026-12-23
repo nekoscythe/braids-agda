@@ -34,12 +34,25 @@ LoopGroup isGroupoidA a = makeGroup {G = a ≡ a} refl _∙_ sym (isGroupoidA a 
 -- ---------------------------------------------------------------------------
 
 -- One point, one loop σ i for each generator, and one square for each defining
--- relation.  The relations read as plain equations are σ-commute and σ-braid
--- below; use those to compare with the textbook.
+-- relation.  Every corner is base.  A square says that going right and then up
+-- equals going up and then right.
 --
--- The braid relation needs a product of two loops as the side of a square.  The
--- loop pair i j is that product: pair-fill makes it equal to σ i ∙ σ j (pair≡).
--- It adds nothing new.
+--             σ i                     pair i j                 pair i j
+--         ∙ — — — > ∙              ∙ — — — > ∙              ∙ — — — > ∙
+--         ^         ^              ^         ^              ^         ^       ^
+--     σ j | commute | σ j     refl |pair-fill| σ j      σ j |  braid  | σ i  l |
+--         |         |              |         |              |         |        ∙ — >
+--         ∙ — — — > ∙              ∙ — — — > ∙              ∙ — — — > ∙          k
+--             σ i                      σ i                   pair i j
+--
+--       σᵢσⱼ = σⱼσᵢ            pair i j = σᵢσⱼ         (σᵢσⱼ)σᵢ = σⱼ(σᵢσⱼ)
+--
+-- The braid relation has three letters on each side, but a square has only two.
+-- So pair i j is a name for the product σᵢσⱼ, and pair-fill says so (pair≡).  It
+-- adds nothing new.
+--
+-- The relations read as plain equations are σ-commute and σ-braid below; use
+-- those to compare with the textbook.
 data BB (n : ℕ) : Type where
   base      : BB n
   σ         : Fin n → base ≡ base
@@ -56,7 +69,16 @@ BB-elimSet : {ℓ : Level} {P : BB n → Type ℓ} → (∀ x → isSet (P x)) �
   → (∀ i → PathP (λ k → P (σ i k)) p p) → ∀ x → P x
 BB-elimSet {n} {P = P} isSetP p h = go
   where
-  -- The value on pair i j is forced by the square pair-fill i j.
+  -- The value on pair i j is forced: it is the missing top of this open box,
+  -- which lies over the square pair-fill i j.
+  --
+  --           side i j
+  --         p ∙ ∙ ∙ > p
+  --         ^         ^         ^
+  --    refl |         | h j   l |
+  --         |         |         ∙ — >
+  --         p — — — > p           k
+  --             h i
   side : (i j : Fin n) (a : Adj i j) → PathP (λ k → P (pair i j a k)) p p
   side i j a k = comp (λ l → P (pair-fill i j a k l))
     (λ l → λ { (k = i0) → p ; (k = i1) → h j l }) (h i k)
