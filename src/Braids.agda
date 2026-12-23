@@ -3,7 +3,7 @@ Braid groups, pure braid groups, the short exact sequence
 
     1 → P → B → S → 1,
 
-and Artin's faithful action of B on a free group.
+Artin's faithful action of B on a free group, and braids as quantum gates.
 
 COUNTING.  n is the number of GENERATORS, so there are n+1 STRANDS:
 
@@ -24,6 +24,15 @@ Reading order:
     Braids.ArtinAction      Artin's homomorphism  B → Aut F,  F a free group
     Braids.Combing          every braid is  push f ∙ add b' ∙ slide k
     Braids.ArtinFaithful    Artin's theorem: B → Aut F is injective
+
+    Braids.TwoStrands       a check: on two strands the braid group is ℤ
+
+    Braids.Programs         braid words as programs, and how to run them
+    Braids.Quadratic        adding a root of a quadratic equation to a ring
+    Braids.Matrices         two by two matrices acting on rows; unitary matrices
+    Braids.Representations  matrices that satisfy the braid relations
+    Braids.FibonacciGates   the numbers and gates of three Fibonacci anyons
+    Braids.Fibonacci        one-qubit programs with exact results
 
 The theory is explained in docs/theory.md.
 -}
@@ -46,6 +55,9 @@ open import Braids.PureBraidGroup public
 open import Braids.ArtinAction public using (Free ; F ; _◂_ ; artin ; letter-moves)
 open import Braids.Combing public using (push ; add ; slide ; comb)
 open import Braids.ArtinFaithful public using (artin-injective ; artin-faithful ; discreteBraid)
+open import Braids.TwoStrands public using (BraidGroup₂≅ℤ)
+open import Braids.Programs public using (Letter ; over ; under ; Program ; ⟦_⟧ ; program)
+import Braids.Fibonacci
 
 -- The sequence 1 → N → G → Q → 1, with maps ι : N → G and π : G → Q, is short
 -- exact.  The three conditions are the library's:

@@ -259,11 +259,12 @@ module _ {n : ℕ} {G : Group ℓ-zero} (φ ψ : GroupHom (BraidGroup n) G) wher
 exponentSum : (n : ℕ) → GroupHom (BraidGroup n) ℤGroup
 exponentSum n = braidRec ℤGroup (λ _ → pos 1) (λ _ _ _ → refl) (λ _ _ _ → refl)
 
+exponentSum-σ : (n : ℕ) (i : Fin n) → fst (exponentSum n) (σ i) ≡ pos 1
+exponentSum-σ n = braidRec-σ ℤGroup (λ _ → pos 1) (λ _ _ _ → refl) (λ _ _ _ → refl)
+
 σ²≢1 : (i : Fin n) → ¬ σ {n} i ∙ σ i ≡ refl
 σ²≢1 {n} i p = snotz (injPos (sym sum ∙ cong (fst ε) p ∙ IsGroupHom.pres1 (snd ε)))
   where
   ε = exponentSum n
-  one : fst ε (σ i) ≡ pos 1
-  one = braidRec-σ ℤGroup (λ _ → pos 1) (λ _ _ _ → refl) (λ _ _ _ → refl) i
   sum : fst ε (σ i ∙ σ i) ≡ pos 2
-  sum = IsGroupHom.pres· (snd ε) (σ i) (σ i) ∙ cong₂ (GroupStr._·_ (snd ℤGroup)) one one
+  sum = IsGroupHom.pres· (snd ε) (σ i) (σ i) ∙ cong₂ (GroupStr._·_ (snd ℤGroup)) (exponentSum-σ n i) (exponentSum-σ n i)
