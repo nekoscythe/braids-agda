@@ -215,6 +215,39 @@ orthogonal gate sB does too (`UnitaryBellGates`; s = 1/√2 is the gate of the
 paper). B|00⟩ = |00⟩ − |11⟩ is entangled (`bell-entangles`). The swap also
 satisfies the Yang–Baxter equation and keeps product states products.
 
+## Fibonacci anyons are consistent
+
+`src/Braids/FibonacciPentagonHexagon.agda` proves that the F and R symbols of
+Fibonacci anyons satisfy the pentagon equation and both hexagon equations, so they
+form a braided fusion category. The labels are 1 and τ with τ × τ = 1 + τ,
+F^{τττ}_τ = [[φ⁻¹, √φ⁻¹], [√φ⁻¹, −φ⁻¹]], R^{ττ}_1 = e^(−4πi/5) and
+R^{ττ}_τ = e^(3πi/5), as in Nayak et al. (Rev. Mod. Phys. 2008) and Bonderson's
+thesis. The equations are stated for every labelling, 512 for the pentagon and 64
+for each hexagon, and Agda checks each one by computing both sides exactly in
+ℤ[φ⁻¹, √φ⁻¹, ζ], with ζ = e^(2πi/5).
+
+```agda
+genuine-pentagon  : Genuine.Pentagon     -- ∀ a b c d e f g k l → F F ≡ Σ_h F F F
+genuine-hexagon   : Genuine.Hexagon      -- ∀ a b c d e g → R F R ≡ Σ_f F R F
+genuine-hexagon⁻¹ : Genuine.Hexagon⁻¹    -- the same with inverse braiding
+```
+
+The gates of `FibonacciGates.agda` avoid √φ⁻¹ by measuring the second amplitude
+in units of √φ⁻¹. That data is a gauge transformation of the genuine data
+(`gauge-F`, `gauge-R`), and it satisfies the same equations (`rescaled-pentagon`,
+`rescaled-hexagon`, `rescaled-hexagon⁻¹`). For the qubit, F² = 1 follows from the
+pentagon, F and R are unitary, and the braid relation for σ₀ = R and σ₁ = F R F
+follows from F² = 1 and the hexagon (`braid-from-hexagon`). It is the relation
+that `FibonacciGates.agda` checks by computing (`same-as-gate-braid`). The genuine
+gates give a unitary action of the braid group on three strands
+(`GenuineQubit.braids-are-unitary`), and the gates of `FibonacciGates.agda` are
+these gates written in the rescaled basis (`rescaled-gates`).
+
+`src/Braids/FibonacciTwists.agda` gets the twist θ_τ = e^(4πi/5) from the R
+symbols, proves the ribbon relation R^{ab}_c R^{ba}_c = θ_c/(θ_a θ_b), builds the
+S matrix from the twists, shows that it is unitary, and checks the Verlinde
+formula, which gives back τ × τ = 1 + τ.
+
 ## What is defined
 
 | Name | Meaning | File |

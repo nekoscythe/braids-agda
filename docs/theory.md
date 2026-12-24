@@ -338,3 +338,63 @@ satisfies it too. B entangles: B|00⟩ = |00⟩ − |11⟩, and a product state
 v = u ⊗ w has v₀₀v₁₁ = v₀₁v₁₀, while here v₀₀v₁₁ = −1 and v₀₁v₁₀ = 0. The swap of two sites
 also satisfies the Yang–Baxter equation, for every d, and it sends product states
 to product states.
+
+## 14. Fibonacci anyons are consistent
+
+Section 7 used the matrices F and R of Fibonacci anyons. They are part of a larger
+set of data: for every three labels a, b, c fusing to d there is a change of basis
+[F^{abc}_d]_{ef}, from fusing a with b first (to e) to fusing b with c first (to f),
+and for every two labels a, b fusing to c there is a phase R^{ab}_c for swapping
+them. A fusion that is not allowed has no basis state, so its F or R is 0.
+
+**The pentagon.** Four anyons can be reassociated from ((ab)c)d to a(b(cd)) in two
+ways, by two F moves or by three. The two must agree:
+
+    [F^{fcd}_e]_{gl} [F^{abl}_e]_{fk}  =  Σ_h [F^{abc}_g]_{fh} [F^{ahd}_e]_{gk} [F^{bcd}_k]_{hl}.
+
+**The hexagons.** Moving c past the pair ab in one step, or past a and then b,
+must agree:
+
+    R^{ca}_e [F^{acb}_d]_{eg} R^{cb}_g  =  Σ_f [F^{cab}_d]_{ef} R^{cf}_d [F^{abc}_d]_{fg},
+
+and the same holds with inverse braiding. These equations make the anyons a
+braided fusion category, so every way of fusing and braiding them gives the same
+answer.
+
+**Checking every case.** With two labels, the pentagon is 2⁹ = 512 equations of
+numbers and each hexagon is 2⁶ = 64. `FibonacciData` defines F and R from the
+entries of F^{τττ}_τ and the two phases, `∀?` decides a statement about every label
+by trying both, and `decide` turns the answer `true` into a proof. So the theorem
+is the general equation for every labelling, and no case is chosen by hand. In most
+cases both sides are 0, or the same expression. The others all have a = b = c = τ: from the
+pentagon, F² = 1 and five equations among its entries; from the hexagon, R_τ² = R₁
+for total charge 1, and R F R = F R' F with R' = diag(1, R_τ) for total charge τ.
+
+**Genuine numbers.** The genuine F contains √φ⁻¹. Adding a root s with s² = φ⁻¹
+to ℤ[φ⁻¹], and then ζ, gives `ℤτsζ`, where each number is eight integers. Sending
+s to the positive root and ζ to e^(2πi/5) is a ring homomorphism to ℂ, so the
+equations checked there hold for the genuine data.
+
+**Gauge.** Rescaling the basis vector of each fusion vertex a × b → c by a number
+u^{ab}_c changes F and R by ratios of the u, and every term of each equation
+changes by the same ratio. The data of section 7 is the genuine data with the
+vertex τ × τ → 1 rescaled by 1/√φ⁻¹ (`gauge-F`, `gauge-R`), and the equations are
+also checked directly in that gauge.
+
+**The braid relation from the hexagon.** On the qubit of section 7, write rows
+left to right. The hexagon gives R F R = F R' F, and R' R = R₁ is a multiple of
+the identity, so it commutes with F. Then
+
+    R (F R F) R  =  F R' F F R  =  F R' R,
+    (F R F) R (F R F)  =  F F R' F F R F  =  R' R F  =  F R' R,
+
+using F² = 1 twice. This is `braid` in `FromHexagon`, for any ring. Applied to the
+gates of section 7 it gives the relation that `FibonacciGates.agda` checks by
+multiplying matrices.
+
+**Twists and the S matrix.** The twist θ_a d_a = Σ_c d_c R^{aa}_c is θ_τ = e^(4πi/5),
+and R^{ab}_c R^{ba}_c = θ_c/(θ_a θ_b). The S matrix s_ab = Σ_c N^c_{ab} θ_c/(θ_a θ_b) d_c
+is [[1, φ], [φ, −1]], with s² = D² = 1 + φ². The Verlinde formula
+D² N^c_{ab} = Σ_x s_ax s_bx s_cx / d_x then gives back the fusion rules
+(`FibonacciTwists.agda`).
+

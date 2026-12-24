@@ -54,6 +54,11 @@ Reading order:
     Braids.BellMatrix       the Bell matrix of Kauffman and Lomonaco: a braid gate
                             that entangles
 
+    Braids.FibonacciPentagonHexagon
+                            the F and R symbols of Fibonacci anyons satisfy the
+                            pentagon and hexagon equations
+    Braids.FibonacciTwists  their twists, S matrix and Verlinde formula
+
 The theory is explained in docs/theory.md.
 -}
 module Braids where
@@ -87,6 +92,8 @@ import Braids.SatiSchreiber
 import Braids.TorusAllK
 import Braids.YangBaxter
 import Braids.BellMatrix
+import Braids.FibonacciPentagonHexagon
+import Braids.FibonacciTwists
 open import Braids.Compile public using (clean ; clean-ok ; sameBraid ; sameBraid-ok ; shorten)
 open import Braids.CombWords public using (combW ; combW-ok ; dropW-ok ; show)
 
