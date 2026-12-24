@@ -258,3 +258,30 @@ Words cancel x x⁻¹ as they are built, and programs cancel σ σ⁻¹, so the 
 stay short. Since the pieces are unique, two programs for the same braid give the
 same answer, and `src/Braids/CombExamples.agda` checks this on examples.
 
+## 11. Checking a paper by computation
+
+Sati and Schreiber (arXiv:2505.22144) write down explicit matrices for anyons on a
+torus, an annulus and a sphere with three punctures, and claim equations between
+them: the relations of the modular group, the Heisenberg relations, unitarity.
+For a given K these are finite claims about matrices whose entries are roots of
+unity. Agda can check each one by computing both sides exactly, in the ring ℤ[z]
+with z = exp(πi/12). That ring has no zero divisors, so equal coefficients mean
+equal numbers, and a computed `true` turns into a proof of the equation.
+
+This checks examples, not the general K. A proof for every K would use the
+Fourier sums of the paper's proofs. The examples still catch the usual slips:
+a wrong sign, a wrong normalization, a wrong power of ξ. None turned up.
+
+## 12. Compiling with certificates
+
+A compiler that shortens programs is easy to write and easy to get wrong. There
+are two ways to trust it. One is to prove it correct once: `clean` only cancels
+σ σ⁻¹, and `clean-ok` proves it keeps the braid. The other is to check each
+output: `shorten` uses that σᵢ¹⁰ is the identity gate for Fibonacci anyons, and
+for each program Agda runs the input and the output exactly and compares the two
+gates. That comparison is the proof, so a wrong output cannot get through.
+
+`sameBraid` decides the same braid by combing (section 10). Its `true` is proved
+sound. A `false` would need the combed words to be unique, which we have not
+proved for words.
+

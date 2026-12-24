@@ -38,6 +38,13 @@ Reading order:
     Braids.Representations  matrices that satisfy the braid relations
     Braids.FibonacciGates   the numbers and gates of three Fibonacci anyons
     Braids.Fibonacci        one-qubit programs with exact results
+    Braids.Compile          same braid?  shorter programs for the same gate
+
+    Braids.Cyclotomic       exact numbers with a 24th root of unity
+    Braids.MatrixLists      matrices of any size, for computing
+    Braids.SatiSchreiber    the matrices of Sati and Schreiber, arXiv:2505.22144,
+                            checked by computation  (K = 12 is in
+                            Braids.SatiSchreiber12, which is checked separately)
 
 The theory is explained in docs/theory.md.
 -}
@@ -67,6 +74,8 @@ open import Braids.TwoStrands public using (BraidGroup₂≅ℤ)
 open import Braids.Programs public using (Letter ; over ; under ; Program ; ⟦_⟧ ; program)
 import Braids.Fibonacci
 import Braids.CombExamples
+import Braids.SatiSchreiber
+open import Braids.Compile public using (clean ; clean-ok ; sameBraid ; sameBraid-ok ; shorten)
 open import Braids.CombWords public using (combW ; combW-ok ; dropW-ok ; show)
 
 open IsShortExact

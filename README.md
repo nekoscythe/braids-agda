@@ -103,6 +103,53 @@ of the other three. A program is a list such as `over fzero ∷ under (fsuc fzer
 programs `row n` and `twist n`. A program of 1,200 letters on 5 strands takes about
 5 seconds.
 
+## Checking the matrices of Sati and Schreiber
+
+`src/Braids/SatiSchreiber.agda` takes the explicit matrices of H. Sati and
+U. Schreiber, "Fractional Quantum Hall Anyons via the Algebraic Topology of Surplus
+Flux Quanta" (arXiv:2505.22144), and checks the paper's claims about them by
+computation, with exact numbers:
+
+| Part of the paper | Cases checked | Claims checked in each case |
+| --- | --- | --- |
+| Prop. 3.38, the torus | K = 2, 4, 6 (and 12, in `SatiSchreiber12.agda`) | Ŝ⁴ = 1, Ŝ²(T̂Ŝ) = (T̂Ŝ)Ŝ², (T̂Ŝ)³ = 1, the Gauss sum (98) for c, UV = ζ²VU, the action of Ŝ and T̂ on U and V, unitarity |
+| Prop. 3.43, the aa-spin torus | (K, p) = (2,1), (3,1), (3,2), (6,1), (6,5); s = 0, 1 | ξ² = ζ², UV = ξ²VU, U^K = V^K = (-1)^s, Ŝ⁴ = 1, the formula for Ŝ², Ŝ²Q = QŜ², ŜU = V⁻¹Ŝ, ŜV = UŜ, QU = UQ, QV = ξ⁻²U²VQ, unitarity of all four |
+| Prop. 3.71, Rem. 3.72, Sym₃ | | the basis is orthonormal; (213) acts by Z and (231) by C; Z² = C³ = 1; ZCZ = C⁻¹; the six gates CʲZᵉ are different; none but 1 is a multiple of 1 |
+| Lemma 3.68, the annulus | all 24 roots of unity λ = z^k | X² = 1, X D_λ X = D_λ⁻¹ |
+
+All the claims hold. Numbers live in ℤ[z], z = exp(πi/12)
+(`src/Braids/Cyclotomic.agda`), which holds every root of unity the examples need,
+and √2, √3, √6. A factor 1/√K or 1/2 is moved into the equation: with S̃ = √K Ŝ,
+Ŝ⁴ = 1 is checked as S̃⁴ = K². Two additions of ours: the torus matrices give a
+braid group representation σ₀ ↦ T̃, σ₁ ↦ S̃T̃S̃†, and the transposition (132) acts
+by a matrix Y with ZYZ = YZY, so braids on three strands go to the six Sym₃ gates.
+
+To see a matrix, each entry as its terms `(c , k)`, meaning c·z^k:
+
+    $ bin/agda-eval src/Braids/SatiSchreiber.agda "showMatrix Sym₃.C₂"
+
+## Same braid? Shorter gates?
+
+`src/Braids/Compile.agda` has three tools:
+
+- `clean w` cancels each letter next to its inverse. `clean-ok` proves the result is
+  the same braid, for every program.
+- `sameBraid n v w` combs both programs and compares the pieces. `sameBraid-ok`
+  proves that `true` means the same braid. A `false` is not a proof that they differ.
+- `shorten w` writes a Fibonacci program with fewer letters: it merges runs of one
+  swap and uses that ten equal swaps do nothing to the qubit. The compiler itself
+  is not proved. Each result is checked instead: Agda runs both programs exactly and
+  compares the gates (`same-by-running`), which gives a proof for that program.
+
+```agda
+-- (σ₀⁶ σ₁⁻⁷)³, 39 letters, becomes (σ₀⁻⁴ σ₁³)³, 21 letters, the same gate.
+short-ok : matrix ⟦ short ⟧ ≡ matrix ⟦ long ⟧
+short-ok = same-by-running short long refl
+
+full-twist : ⟦ rep 3 (a ∷ b ∷ []) ⟧ ≡ ⟦ rep 3 (b ∷ a ∷ []) ⟧
+full-twist = sameBraid-ok 2 (rep 3 (a ∷ b ∷ [])) (rep 3 (b ∷ a ∷ [])) refl
+```
+
 ## What is defined
 
 | Name | Meaning | File |
@@ -126,6 +173,9 @@ programs `row n` and `twist n`. A program of 1,200 letters on 5 strands takes ab
 | `Quadratic` | a commutative ring with a root of z² = pz + q added | `Braids/Quadratic.agda` |
 | `gate` | the two gates of three Fibonacci anyons | `Braids/FibonacciGates.agda` |
 | `matrix b`, `runMatrix w` | the gate of a braid, and of a program | `Braids/Representations.agda` |
+| `Number`, `z^ k`, `bar` | ℤ[z] with z = exp(πi/12), its powers, and complex conjugation | `Braids/Cyclotomic.agda` |
+| `Matrix`, `_⋆_`, `adjoint` | matrices of any size as lists, for computing | `Braids/MatrixLists.agda` |
+| `clean`, `sameBraid`, `shorten` | cancelling, a test for the same braid, and shorter Fibonacci programs | `Braids/Compile.agda` |
 
 ## What is proved
 
