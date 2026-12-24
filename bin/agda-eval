@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Evaluate Agda expressions in a module and print the results.
+
+    bin/agda-eval src/Braids/CombExamples.agda "show (combW NOT)" "showP (others (combW twist₄))"
+
+Loads the file, asks Agda for the normal form of each expression, prints it, and
+stops Agda.  Memory is capped at 6 GB, and each answer may take at most --timeout
+seconds (default 120).
+"""
+import argparse, json, re, subprocess, sys, threading
+
+ap = argparse.ArgumentParser()
+ap.add_argument("file")
+ap.add_argument("exprs", nargs="+")
+ap.add_argument("--timeout", type=float, default=120)
+args = ap.parse_args()
+
+def q(s):
+    return json.dumps(s, ensure_ascii=False)
+
+agda = subprocess.Popen(["agda", "+RTS", "-M6G", "-RTS", "--interaction"],
+                        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
+lines = []
+cv = threading.Condition()
+
+INFO = re.compile(r'^\(agda2-info-action "([^"]*)" "((?:[^"\\]|\\.)*)"')
+
+def reader():
+    for line in agda.stdout:
+        m = INFO.match(line.strip().removeprefix("Agda2> "))
+        if not m:
+            continue
+        kind, body = m.group(1), json.loads('"' + m.group(2) + '"')
+        with cv:
+            lines.append({"kind": kind, "text": body})
+            cv.notify_all()
+    with cv:
+        lines.append(None)
+        cv.notify_all()
+
+threading.Thread(target=reader, daemon=True).start()
+
+def send(cmd):
+    agda.stdin.write(f'IOTCM {q(args.file)} None Indirect ({cmd})\n')
+    agda.stdin.flush()
+
+def wait_for(pred):
+    """Return the first new message with pred(msg), or None on timeout or exit."""
+    start = len(lines)
+    with cv:
+        i = start
+        ok = cv.wait_for(lambda: any(m is None or pred(m) for m in lines[i:]), timeout=args.timeout)
+        if not ok:
+            return None
+        for m in lines[i:]:
+            if m is None or pred(m):
+                del lines[:]
+                return m
+
+def loaded(m):
+    return m["kind"] in ("*All Done*", "*All Goals*", "*All Warnings*", "*All Goals, Errors*", "*Error*")
+
+def answer(m):
+    return m["kind"] in ("*Normal Form*", "*Error*")
+
+# Drop module names:  Braids.Words.Gen.x  becomes  x.
+QUALIFIED = re.compile(r"\b(?:[A-Z][\w']*\.)+(?=[^\s.)])")
+
+def text(m):
+    if m["kind"] == "*Error*":
+        return "ERROR: " + m["text"]
+    return QUALIFIED.sub("", m["text"])
+
+status = 0
+send(f'Cmd_load {q(args.file)} []')
+m = wait_for(loaded)
+if m is None:
+    print("Agda did not finish loading the file.", file=sys.stderr); agda.kill(); sys.exit(1)
+if m["kind"] == "*Error*":
+    print(text(m), file=sys.stderr); agda.kill(); sys.exit(1)
+
+for e in args.exprs:
+    send(f'Cmd_compute_toplevel DefaultCompute {q(e)}')
+    m = wait_for(answer)
+    print(f"> {e}")
+    if m is None:
+        print(f"(no answer within {args.timeout:.0f} s)"); status = 1; break
+    t = text(m)
+    print(t + "\n")
+    if t.startswith("ERROR"):
+        status = 1
+
+agda.kill()
+sys.exit(status)

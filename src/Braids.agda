@@ -26,6 +26,9 @@ Reading order:
     Braids.Combing          every braid is  push f ∙ add b' ∙ slide k
     Braids.ArtinFaithful    Artin's theorem: B → Aut F is injective
     Braids.Splitting        forgetting a strand:  1 → F → P (suc n) → P n → 1  splits
+    Braids.Words            words in the free group that Agda computes with
+    Braids.CombWords        combing a program, by computation
+    Braids.CombExamples     examples, each checked by evaluation
 
     Braids.TwoStrands       a check: on two strands the braid group is ℤ
 
@@ -63,6 +66,8 @@ open import Braids.Splitting public
 open import Braids.TwoStrands public using (BraidGroup₂≅ℤ)
 open import Braids.Programs public using (Letter ; over ; under ; Program ; ⟦_⟧ ; program)
 import Braids.Fibonacci
+import Braids.CombExamples
+open import Braids.CombWords public using (combW ; combW-ok ; dropW-ok ; show)
 
 open IsShortExact
 

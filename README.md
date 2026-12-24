@@ -76,6 +76,33 @@ To try your own, open that file in an editor and normalise a term such as
 `(a , b) , (c , d)`, which means (a + bτ) + (c + dτ)ζ, with ζ = exp(2πi/5) and
 τ = (√5 - 1)/2. Agda writes negative numbers as `negsuc n`, which means -(n+1).
 
+## Combing a braid by computation
+
+`combW` in `src/Braids/CombWords.agda` combs a program on n+2 strands. It gives the
+word that strand 0 runs along, a program for the other strands, and the place where
+strand 0 ends. `combW-ok` proves the result is the same braid, and for a pure braid
+`dropW-ok` proves that the program for the other strands is what `drop` gives.
+
+To compute, use `bin/agda-eval` with a file and one or more expressions:
+
+    $ bin/agda-eval src/Braids/CombExamples.agda "show (combW (twist 3))" "show (combW NOT)"
+    > show (combW (twist 3))
+    x 0 ∷ x 1 ∷ x 2 ∷ [] ,
+    over 0 ∷ over 1 ∷ over 0 ∷ over 1 ∷ over 0 ∷ over 1 ∷ [] , 0
+
+    > show (combW NOT)
+    x⁻¹ 1 ∷ x⁻¹ 0 ∷ x⁻¹ 0 ∷ x⁻¹ 0 ∷ x⁻¹ 1 ∷ x⁻¹ 0 ∷ x⁻¹ 0 ∷ x⁻¹ 0 ∷
+    x⁻¹ 1 ∷ x⁻¹ 0 ∷ x⁻¹ 0 ∷ x 1 ∷ x 0 ∷ x 1 ∷ x 0 ∷ x 1 ∷ [] ,
+    over 0 ∷ over 0 ∷ over 0 ∷ over 0 ∷ over 0 ∷ over 0 ∷ over 0 ∷ over 0 ∷ [] , 0
+
+(Agda breaks the lines in its own way.) `x j` is a loop of strand 0 around strand
+j+1, and `over i` crosses strands i and i+1 of the others. So the full twist on 4
+strands is strand 0 going once around all three others, followed by the full twist
+of the other three. A program is a list such as `over fzero ∷ under (fsuc fzero) ∷ []`;
+`src/Braids/CombExamples.agda` has short names `σ₀`, `σ₁`, `σ₀⁻¹`, `σ₁⁻¹` and the
+programs `row n` and `twist n`. A program of 1,200 letters on 5 strands takes about
+5 seconds.
+
 ## What is defined
 
 | Name | Meaning | File |
@@ -91,6 +118,8 @@ To try your own, open that file in an editor and normalise a term such as
 | `g ◂ b`, `artin n` | Artin's action on words in `n+1` letters: `σ i` sends `xᵢ` to `xᵢ xᵢ₊₁ xᵢ⁻¹` and `xᵢ₊₁` to `xᵢ` | `Braids/ArtinAction.agda` |
 | `push`, `add`, `slide` | the three pieces of a combed braid | `Braids/Combing.agda` |
 | `isPure b` | every strand of b ends where it starts | `Braids/Splitting.agda` |
+| `Word m`, `⟪ w ⟫`, `act p w` | reduced words in the free group, their meaning, and Artin's action computed on them | `Braids/Words.agda` |
+| `combW w`, `show` | combing of a program, computed, and a readable form of it | `Braids/CombWords.agda` |
 | `pushP n`, `addP n`, `drop n` | `push` and `add` as maps of pure braid groups, and the map that forgets strand 0 | `Braids/Splitting.agda` |
 | `Program n`, `⟦ w ⟧` | braid words, and the braid of a word | `Braids/Programs.agda` |
 | `run`, `carry` | what a program or a braid does to a point of a set | `Braids/Programs.agda` |
@@ -169,6 +198,9 @@ About forgetting a strand, in `src/Braids/Splitting.agda`:
 | `drop-add` | `add` is a section of `drop`, so the sequence splits |
 | `pureSplitting` | every pure braid is `push f ∙ add q` for exactly one f and q |
 | `add-push` | `add q ∙ push g ≡ push (g ◂ q⁻¹) ∙ add q`: the pure braid group is a semidirect product |
+| `combW-ok` | the computed combing of a program is the same braid |
+| `dropW-ok` | for a pure braid, the computed program for the other strands is what `drop` gives |
+| `drop-NOT` | forgetting strand 0 of the NOT program leaves σ₀⁸ |
 
 About programs and gates, in `src/Braids/Programs.agda`, `Representations.agda` and
 `Fibonacci.agda`:

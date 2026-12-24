@@ -241,3 +241,20 @@ one for each strand.
 nor from "b is pure". Leaving such a b to be guessed made Agda unfold transports
 and stall. So `perm` is opaque, and the lemmas take b explicitly.
 
+## 10. Combing by computation
+
+The proofs of sections 5 and 9 say that the pieces of a combed braid exist, but
+Agda cannot run them. `combW` does the same thing on lists, which Agda can run.
+It reads a program one letter at a time and keeps the braid so far as
+
+    add c ∙ push f ∙ slide k        c a program, f a reduced word, k a place
+
+A new letter changes the slide by one of the squares of section 5, and the word f
+then only needs the action of one crossing. At the end the loop is moved in front
+with the square of section 9, `add c ∙ push f = push (f ◂ c⁻¹) ∙ add c`. Each step
+carries its proof, so the result is the braid we started with (`combW-ok`).
+
+Words cancel x x⁻¹ as they are built, and programs cancel σ σ⁻¹, so the answers
+stay short. Since the pieces are unique, two programs for the same braid give the
+same answer, and `src/Braids/CombExamples.agda` checks this on examples.
+

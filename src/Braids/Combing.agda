@@ -272,48 +272,47 @@ slide : (n : ℕ) → Fin (suc n) → B n
 slide n fzero = refl
 slide (suc n) (fsuc k) = sym σ₀ ∙ add (slide n k)
 
-private
-  -- Exchanging the first two strands of a combed braid, below a new strand.
-  combed-raise : {h : B (suc n)} → Combed n h → Combed (suc n) (conj (sym σ₀) (add h))
-  combed-raise {n} {h} (f , b , p) = shift f , add b ,
-    (conj (sym σ₀) (add h)                               ≡⟨ cong (λ a → conj (sym σ₀) (add a)) p ⟩
-    conj (sym σ₀) (add (push f ∙ add b))                 ≡⟨ cong (conj (sym σ₀)) (add-∙ (push f) (add b)) ∙ C.conj-· _ _ _ ⟩
-    conj (sym σ₀) (add (push f)) ∙ conj (sym σ₀) (add (add b))
-      ≡⟨ cong₂ _∙_ (sym (push-shift n f)) (C.conj⁻ (σ₀-far b)) ⟩
-    push (shift f) ∙ add (add b)                         ∎)
+-- Exchanging the first two strands of a combed braid, below a new strand.
+combed-raise : {h : B (suc n)} → Combed n h → Combed (suc n) (conj (sym σ₀) (add h))
+combed-raise {n} {h} (f , b , p) = shift f , add b ,
+  (conj (sym σ₀) (add h)                               ≡⟨ cong (λ a → conj (sym σ₀) (add a)) p ⟩
+  conj (sym σ₀) (add (push f ∙ add b))                 ≡⟨ cong (conj (sym σ₀)) (add-∙ (push f) (add b)) ∙ C.conj-· _ _ _ ⟩
+  conj (sym σ₀) (add (push f)) ∙ conj (sym σ₀) (add (add b))
+    ≡⟨ cong₂ _∙_ (sym (push-shift n f)) (C.conj⁻ (σ₀-far b)) ⟩
+  push (shift f) ∙ add (add b)                         ∎)
 
-  -- A slide to k followed by σ i is a slide to the new place of k, up to a
-  -- combed braid in front.
-  slide-σ : (n : ℕ) (i : Fin (suc n)) (k : Fin (suc (suc n)))
-    → Σ[ h ∈ B (suc n) ] Combed n h × (slide (suc n) k ∙ σ i ≡ h ∙ slide (suc n) (swapFun i k))
-  slide-σ n fzero fzero = σ₀ ∙ σ₀ , combed-push (η fzero) ,
-    (sym (lUnit σ₀) ∙ rUnit σ₀ ∙ cong (σ₀ ∙_) (sym (rCancel σ₀)) ∙ assoc _ _ _
-      ∙ cong ((σ₀ ∙ σ₀) ∙_) (rUnit (sym σ₀)))
-  slide-σ n fzero (fsuc fzero) = refl , combed-add refl ,
-    (cong (_∙ σ₀) (sym (rUnit (sym σ₀))) ∙ lCancel σ₀ ∙ rUnit refl)
-  slide-σ (suc n) fzero (fsuc (fsuc k)) = σ₁ , combed-add σ₀ ,
-    ((sym σ₀ ∙ add (sym σ₀ ∙ add s)) ∙ σ₀   ≡⟨ cong (λ a → (sym σ₀ ∙ a) ∙ σ₀) (add-∙ (sym σ₀) (add s)) ⟩
-    (sym σ₀ ∙ (sym σ₁ ∙ t)) ∙ σ₀            ≡⟨ sym (outer _ _ _ _) ⟩
-    sym σ₀ ∙ (sym σ₁ ∙ (t ∙ σ₀))            ≡⟨ cong (λ a → sym σ₀ ∙ (sym σ₁ ∙ a)) (sym (C.conj→ (σ₀-far s))) ⟩
-    sym σ₀ ∙ (sym σ₁ ∙ (σ₀ ∙ t))            ≡⟨ outer _ _ _ _ ⟩
-    (sym σ₀ ∙ (sym σ₁ ∙ σ₀)) ∙ t            ≡⟨ cong (_∙ t) (sym σ-turn) ⟩
-    (σ₁ ∙ (sym σ₀ ∙ sym σ₁)) ∙ t            ≡⟨ sym (outer _ _ _ _) ⟩
-    σ₁ ∙ (sym σ₀ ∙ (sym σ₁ ∙ t))            ≡⟨ cong (λ a → σ₁ ∙ (sym σ₀ ∙ a)) (sym (add-∙ (sym σ₀) (add s))) ⟩
-    σ₁ ∙ (sym σ₀ ∙ add (sym σ₀ ∙ add s))    ∎)
-    where
-    s = slide n k
-    t = add (add s)
-    outer : (a b c d : B (suc (suc n))) → a ∙ (b ∙ (c ∙ d)) ≡ (a ∙ (b ∙ c)) ∙ d
-    outer a b c d = cong (a ∙_) (assoc b c d) ∙ assoc a (b ∙ c) d
-  slide-σ n (fsuc i) fzero = σ (fsuc i) , combed-add (σ i) , (sym (lUnit _) ∙ rUnit _)
-  slide-σ (suc n) (fsuc i) (fsuc k) = let (h , c , p) = slide-σ n i k in
-    conj (sym σ₀) (add h) , combed-raise c ,
-    ((sym σ₀ ∙ add (slide (suc n) k)) ∙ add (σ i)        ≡⟨ sym (assoc _ _ _) ∙ cong (sym σ₀ ∙_) (sym (add-∙ (slide (suc n) k) (σ i))) ⟩
-    sym σ₀ ∙ add (slide (suc n) k ∙ σ i)                 ≡⟨ cong (λ a → sym σ₀ ∙ add a) p ∙ cong (sym σ₀ ∙_) (add-∙ h s) ⟩
-    sym σ₀ ∙ (add h ∙ add s)                             ≡⟨ assoc _ _ _ ⟩
-    (sym σ₀ ∙ add h) ∙ add s                             ≡⟨ cong ((sym σ₀ ∙ add h) ∙_) (sym (C.cancel σ₀ _)) ∙ assoc _ _ _ ⟩
-    conj (sym σ₀) (add h) ∙ (sym σ₀ ∙ add s)             ∎)
-    where s = slide (suc n) (swapFun i k)
+-- A slide to k followed by σ i is a slide to the new place of k, up to a
+-- combed braid in front.
+slide-σ : (n : ℕ) (i : Fin (suc n)) (k : Fin (suc (suc n)))
+  → Σ[ h ∈ B (suc n) ] Combed n h × (slide (suc n) k ∙ σ i ≡ h ∙ slide (suc n) (swapFun i k))
+slide-σ n fzero fzero = σ₀ ∙ σ₀ , combed-push (η fzero) ,
+  (sym (lUnit σ₀) ∙ rUnit σ₀ ∙ cong (σ₀ ∙_) (sym (rCancel σ₀)) ∙ assoc _ _ _
+    ∙ cong ((σ₀ ∙ σ₀) ∙_) (rUnit (sym σ₀)))
+slide-σ n fzero (fsuc fzero) = refl , combed-add refl ,
+  (cong (_∙ σ₀) (sym (rUnit (sym σ₀))) ∙ lCancel σ₀ ∙ rUnit refl)
+slide-σ (suc n) fzero (fsuc (fsuc k)) = σ₁ , combed-add σ₀ ,
+  ((sym σ₀ ∙ add (sym σ₀ ∙ add s)) ∙ σ₀   ≡⟨ cong (λ a → (sym σ₀ ∙ a) ∙ σ₀) (add-∙ (sym σ₀) (add s)) ⟩
+  (sym σ₀ ∙ (sym σ₁ ∙ t)) ∙ σ₀            ≡⟨ sym (outer _ _ _ _) ⟩
+  sym σ₀ ∙ (sym σ₁ ∙ (t ∙ σ₀))            ≡⟨ cong (λ a → sym σ₀ ∙ (sym σ₁ ∙ a)) (sym (C.conj→ (σ₀-far s))) ⟩
+  sym σ₀ ∙ (sym σ₁ ∙ (σ₀ ∙ t))            ≡⟨ outer _ _ _ _ ⟩
+  (sym σ₀ ∙ (sym σ₁ ∙ σ₀)) ∙ t            ≡⟨ cong (_∙ t) (sym σ-turn) ⟩
+  (σ₁ ∙ (sym σ₀ ∙ sym σ₁)) ∙ t            ≡⟨ sym (outer _ _ _ _) ⟩
+  σ₁ ∙ (sym σ₀ ∙ (sym σ₁ ∙ t))            ≡⟨ cong (λ a → σ₁ ∙ (sym σ₀ ∙ a)) (sym (add-∙ (sym σ₀) (add s))) ⟩
+  σ₁ ∙ (sym σ₀ ∙ add (sym σ₀ ∙ add s))    ∎)
+  where
+  s = slide n k
+  t = add (add s)
+  outer : (a b c d : B (suc (suc n))) → a ∙ (b ∙ (c ∙ d)) ≡ (a ∙ (b ∙ c)) ∙ d
+  outer a b c d = cong (a ∙_) (assoc b c d) ∙ assoc a (b ∙ c) d
+slide-σ n (fsuc i) fzero = σ (fsuc i) , combed-add (σ i) , (sym (lUnit _) ∙ rUnit _)
+slide-σ (suc n) (fsuc i) (fsuc k) = let (h , c , p) = slide-σ n i k in
+  conj (sym σ₀) (add h) , combed-raise c ,
+  ((sym σ₀ ∙ add (slide (suc n) k)) ∙ add (σ i)        ≡⟨ sym (assoc _ _ _) ∙ cong (sym σ₀ ∙_) (sym (add-∙ (slide (suc n) k) (σ i))) ⟩
+  sym σ₀ ∙ add (slide (suc n) k ∙ σ i)                 ≡⟨ cong (λ a → sym σ₀ ∙ add a) p ∙ cong (sym σ₀ ∙_) (add-∙ h s) ⟩
+  sym σ₀ ∙ (add h ∙ add s)                             ≡⟨ assoc _ _ _ ⟩
+  (sym σ₀ ∙ add h) ∙ add s                             ≡⟨ cong ((sym σ₀ ∙ add h) ∙_) (sym (C.cancel σ₀ _)) ∙ assoc _ _ _ ⟩
+  conj (sym σ₀) (add h) ∙ (sym σ₀ ∙ add s)             ∎)
+  where s = slide (suc n) (swapFun i k)
 
 -- ---------------------------------------------------------------------------
 -- THEOREM.  Every braid is a combed braid followed by a slide.
