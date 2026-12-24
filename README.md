@@ -134,6 +134,27 @@ and √2, √3, √6. A factor 1/√K or 1/2 is moved into the equation: with S�
 braid group representation σ₀ ↦ T̃, σ₁ ↦ S̃T̃S̃†, and the transposition (132) acts
 by a matrix Y with ZYZ = YZY, so braids on three strands go to the six Sym₃ gates.
 
+### Every K
+
+`src/Braids/TorusAllK.agda` proves the torus claims for every K, by the paper's
+Fourier argument, in any commutative ring with a unit ζ (or η) such that
+
+- for Prop. 3.38 (K even): ζ^(2K) = 1 and Σ_{i<K} ζ^(2ij) = 0 for 0 < j < K;
+- for Prop. 3.43 (any K, any spin s): η^(4K) = 1 and Σ_{i<K} η^(4ij) = 0 for
+  0 < j < K, with η² the paper's ξ.
+
+In ℂ, ζ = exp(πi/K) and η = exp(πi p̃/2K) satisfy these (the second when p̃ and K
+have no common factor). The operators act on functions ℤ → R that repeat every K
+steps, with the sign (-1)^s for 3.43.
+
+| | Proved for every K |
+| --- | --- |
+| Prop. 3.38 | Ŝ² f = f ∘ (−), Ŝ⁴ = 1, Ŝ²(T̂Ŝ) = (T̂Ŝ)Ŝ², ŜT̂Ŝ = G · T̂⁻¹Ŝ⁻¹T̂⁻¹, (T̂Ŝ)³ = 1 when c³√K = G, Ŝ and T̂ unitary, UV = ζ²VU, U^K = V^K = 1, ŜU = V⁻¹Ŝ, UŜ = ŜV, UT̂ = T̂U, ζVUT̂ = T̂V |
+| Prop. 3.43 | the formula for Ŝ², Ŝ⁴ = 1, Ŝ²Q = QŜ², ŜU = V⁻¹Ŝ, ŜV = UŜ, QU = UQ, QV = ξ⁻²U²VQ, UV = ξ²VU, U^K = V^K = (-1)^s, Ŝ and Q unitary |
+
+Not proved for every K: the value G = √K·exp(πi/4) of the Gauss sum
+G = Σₙ ζ^(n²), which fixes c = exp(πi/12). It is checked for K = 2, 4, 6, 12 above.
+
 To see a matrix, each entry as its terms `(c , k)`, meaning c·z^k:
 
     $ bin/agda-eval src/Braids/SatiSchreiber.agda "showMatrix Sym₃.C₂"

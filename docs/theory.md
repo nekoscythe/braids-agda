@@ -275,9 +275,18 @@ unity. Agda can check each one by computing both sides exactly, in the ring ℤ[
 with z = exp(πi/12). That ring has no zero divisors, so equal coefficients mean
 equal numbers, and a computed `true` turns into a proof of the equation.
 
-This checks examples, not the general K. A proof for every K would use the
-Fourier sums of the paper's proofs. The examples still catch the usual slips:
-a wrong sign, a wrong normalization, a wrong power of ξ. None turned up.
+The examples catch the usual slips: a wrong sign, a wrong normalization, a wrong
+power of ξ. None turned up. `Braids.TorusAllK` then proves the torus claims for
+every K, by the Fourier sums of the paper's proofs. A vector is a function
+f : ℤ → R that repeats every K steps (up to the sign (-1)^s for the aa-spin
+torus), so sums over 0 … K−1 may be shifted and reflected freely. The one fact
+about roots of unity that is used is orthogonality: Σ_{i<K} ζ^(2ij) is K for
+j = 0 and 0 for 0 < j < K. Then Ŝ² sends f to f ∘ (−) (`SS`), and the other
+relations follow by moving exponents around. The ring R is arbitrary, so the
+same proof covers ℂ and every finite field with the right roots of unity. What
+is not proved for every K is the value of the Gauss sum Σₙ ζ^(n²) = √K·e^(πi/4);
+the relation (T̂Ŝ)³ = 1 is proved assuming the paper's choice (98) of c, and the
+value is checked for K = 2, 4, 6, 12.
 
 ## 12. Compiling with certificates
 
