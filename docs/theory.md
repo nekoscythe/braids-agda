@@ -300,3 +300,41 @@ gates. That comparison is the proof, so every output that passes is correct.
 sound. Proving `false` sound is a next step: it needs the combed words to be
 unique.
 
+
+## 13. Braid gates from the Yang–Baxter equation
+
+A chain of n+1 sites, each with d levels, has states `Idx (suc n) → R`, where an
+index is a list of n+1 levels. A d² × d² matrix M acts on two neighbouring sites,
+and `gate M i` applies it to the sites i and i+1. The states are written so that
+a gate never looks at the sites it does not touch: `first M` acts on the first two
+sites and carries the rest along, and `shift G` applies G to everything after the
+first site. Then `gate M (fsuc i) = shift (gate M i)`, so facts about gates are
+proved by induction on i.
+
+Gates on disjoint sites commute for every M (`gates-commute`). The braid relation
+needs the Yang–Baxter equation on three sites,
+
+    (M⊗1)(1⊗M)(M⊗1) = (1⊗M)(M⊗1)(1⊗M).
+
+On a longer chain, fix the sites after the third at z. The three gates then act
+exactly as on a chain of three sites, so the three-site equation gives the
+relation on sites 0, 1, 2, and `shift` moves it to sites i, i+1, i+2
+(`gates-braid`). If M has an inverse, the gates are invertible and satisfy the
+relations of section 2, so `braidAction` turns them into a homomorphism from the
+braid group on n+1 strands to the invertible maps of states (`braidGates`). Every
+braid acts linearly (`braids-linear`).
+
+A linear map is fixed by what it does to the basis states (`columns`), so the
+Yang–Baxter equation is an equation of two d³ × d³ matrices, and Agda checks it
+column by column. A ring homomorphism carries gates to gates (`ChangeRing`), so an
+equation checked over ℤ holds in every commutative ring.
+
+The example is the Bell matrix of Kauffman and Lomonaco (arXiv:quant-ph/0401090),
+B = [[1,0,0,1],[0,1,−1,0],[0,1,1,0],[−1,0,0,1]]. Agda checks the Yang–Baxter
+equation for B over ℤ by computation and carries it to every ring. B Bᵀ = 2, so B
+is invertible wherever 2 is, and where 2s² = 1 the matrix sB is orthogonal; with
+s = 1/√2 it is the unitary gate of the paper. The equation is homogeneous, so sB
+satisfies it too. B entangles: B|00⟩ = |00⟩ − |11⟩, and a product state
+v = u ⊗ w has v₀₀v₁₁ = v₀₁v₁₀, while here v₀₀v₁₁ = −1 and v₀₁v₁₀ = 0. The swap of two sites
+also satisfies the Yang–Baxter equation, for every d, and it sends product states
+to product states.

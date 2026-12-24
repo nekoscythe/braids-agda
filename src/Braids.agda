@@ -49,6 +49,11 @@ Reading order:
     Braids.RootsOfUnity     powers of a unit and finite sums over a period
     Braids.TorusAllK        Props. 3.38 and 3.43 of Sati and Schreiber for every K
 
+    Braids.YangBaxter       a solution of the Yang–Baxter equation gives braid gates
+                            on any number of sites
+    Braids.BellMatrix       the Bell matrix of Kauffman and Lomonaco: a braid gate
+                            that entangles
+
 The theory is explained in docs/theory.md.
 -}
 module Braids where
@@ -80,6 +85,8 @@ import Braids.Fibonacci
 import Braids.CombExamples
 import Braids.SatiSchreiber
 import Braids.TorusAllK
+import Braids.YangBaxter
+import Braids.BellMatrix
 open import Braids.Compile public using (clean ; clean-ok ; sameBraid ; sameBraid-ok ; shorten)
 open import Braids.CombWords public using (combW ; combW-ok ; dropW-ok ; show)
 

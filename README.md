@@ -183,6 +183,38 @@ full-twist : ⟦ rep 3 (a ∷ b ∷ []) ⟧ ≡ ⟦ rep 3 (b ∷ a ∷ []) ⟧
 full-twist = sameBraid-ok 2 (rep 3 (a ∷ b ∷ [])) (rep 3 (b ∷ a ∷ [])) refl
 ```
 
+## Braid gates from the Yang–Baxter equation
+
+`src/Braids/YangBaxter.agda` turns a solution of the Yang–Baxter equation into
+braid gates on any number of sites. The ring R is any commutative ring, and each
+site has d levels (d = 2 for qubits). For a d² × d² matrix `M`, `gate M i` applies
+`M` to the sites i and i+1 of a chain of n+1 sites.
+
+```agda
+-- gates on disjoint sites commute, for every M
+gates-commute : (M : Matrix) {n : ℕ} (i j : Fin n) → Far i j
+  → ∀ φ → gate M j (gate M i φ) ≡ gate M i (gate M j φ)
+
+-- the Yang–Baxter equation on three sites gives the braid relation everywhere
+gates-braid : (M : Matrix) → YangBaxterEquation M → {n : ℕ} (i j : Fin n) → Adj i j
+  → ∀ φ → gate M i (gate M j (gate M i φ)) ≡ gate M j (gate M i (gate M j φ))
+
+-- with an inverse of M, every braid on n+1 strands acts on n+1 sites
+braidGates : (n : ℕ) → GroupHom (BraidGroup n) (SymGroup (State (suc n)) (isSetState (suc n)))
+```
+
+Every braid acts by a linear map, and the Yang–Baxter equation can be checked
+column by column, as an equation of d³ × d³ matrices.
+
+`src/Braids/BellMatrix.agda` does the Bell matrix of Kauffman and Lomonaco
+(arXiv:quant-ph/0401090), B = [[1,0,0,1],[0,1,−1,0],[0,1,1,0],[−1,0,0,1]].
+Agda checks the Yang–Baxter equation for B over ℤ by computation, and it then
+holds in every commutative ring. B Bᵀ = 2, so where 2 has an inverse the Bell
+gates give a braid action on n+1 qubits (`BellGates`), and where 2s² = 1 the
+orthogonal gate sB does too (`UnitaryBellGates`; s = 1/√2 is the gate of the
+paper). B|00⟩ = |00⟩ − |11⟩ is entangled (`bell-entangles`). The swap also
+satisfies the Yang–Baxter equation and keeps product states products.
+
 ## What is defined
 
 | Name | Meaning | File |
@@ -209,6 +241,9 @@ full-twist = sameBraid-ok 2 (rep 3 (a ∷ b ∷ [])) (rep 3 (b ∷ a ∷ [])) re
 | `Number`, `z^ k`, `bar` | ℤ[z] with z = exp(πi/12), its powers, and complex conjugation | `Braids/Cyclotomic.agda` |
 | `Matrix`, `_⋆_`, `adjoint` | matrices of any size as lists, for computing | `Braids/MatrixLists.agda` |
 | `clean`, `sameBraid`, `shorten` | cancelling, a test for the same braid, and shorter Fibonacci programs | `Braids/Compile.agda` |
+| `State k`, `gate M i` | states of k sites with d levels each, and the matrix M applied to the sites i and i+1 | `Braids/YangBaxter.agda` |
+| `YangBaxterEquation M` | (M⊗1)(1⊗M)(M⊗1) = (1⊗M)(M⊗1)(1⊗M) on three sites | `Braids/YangBaxter.agda` |
+| `bell`, `swap` | the Bell matrix of Kauffman and Lomonaco, and the swap of two sites | `Braids/BellMatrix.agda` |
 
 ## What is proved
 
@@ -313,7 +348,7 @@ group on two strands is ℤ (`BraidGroup₂≅ℤ`).
   pure braid group. `pureSplitting` and `add-push` give the same content.
 - Generators and relations for the pure braid group.
 - That braid programs come as close as you like to every gate on the qubit.
-- Gates on two qubits.
+- That the Bell gate and one-qubit gates together reach every gate on two qubits.
 - Any link with geometric braids or configuration spaces.
 - The case of zero strands (the numbering starts at one strand).
 
