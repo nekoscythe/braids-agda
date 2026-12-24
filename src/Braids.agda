@@ -17,6 +17,7 @@ Reading order:
     Braids.BraidGroup       the braid group and its defining relations
     Braids.Actions          how a braid acts on a set; the universal property of B
     Braids.Permutation      the homomorphism B → S; it is surjective
+    Braids.Presentation     the textbook group by generators and relations is B
     Braids.PureBraidGroup   the pure braid group; it is the kernel of B → S
     Braids.ShortExact       short exact sequences of groups
     this file               the short exact sequence
@@ -71,6 +72,7 @@ open import Braids.ArtinFaithful public using (artin-injective ; artin-faithful 
 open import Braids.Splitting public
   using (isPure ; push-injective ; isPropCombed ; pushP ; addP ; drop ; drop-add ; freeSequence ; pureSplitting ; add-push)
 open import Braids.TwoStrands public using (BraidGroup₂≅ℤ)
+open import Braids.Presentation public using (Pres ; PresGroup ; braidPresentation ; braidPresentation≡)
 open import Braids.Programs public using (Letter ; over ; under ; Program ; ⟦_⟧ ; program)
 import Braids.Fibonacci
 import Braids.CombExamples

@@ -29,6 +29,16 @@ pureBraidSequence : (n : ℕ) → IsShortExact
 `IsShortExact ι π` has three fields: `ι` is injective, the image of `ι` equals
 the kernel of `π`, and `π` is surjective.
 
+In `src/Braids/Presentation.agda`, the loop group is the braid group of the
+textbook: `PresGroup n` has generators `s i` and only the relations
+`s i · s j = s j · s i` for |i-j| ≥ 2 and `s i · s j · s i = s j · s i · s j` for |i-j| = 1.
+
+```agda
+braidPresentation : (n : ℕ) → GroupIso (BraidGroup n) (PresGroup n)
+
+braidPresentation≡ : (n : ℕ) → BraidGroup n ≡ PresGroup n
+```
+
 In `src/Braids/ArtinFaithful.agda`, for Artin's homomorphism
 `artin n : GroupHom (BraidGroup n) (AutGroup (Free (suc n)))`:
 
@@ -204,7 +214,9 @@ About homomorphisms out of the braid group, in `src/Braids/Actions.agda`:
 | `braidInduction`, `subgroupInduction` | the `σ i` generate the braid group |
 | `σ²≢1` | `σ i ∙ σ i` is not the identity, so the braid group is bigger than the symmetric group |
 
-The first two are the universal property of the textbook presentation.
+The first two are the universal property of the textbook presentation;
+`braidPresentation` in `src/Braids/Presentation.agda` turns them into an
+isomorphism with the presented group.
 
 About the permutation map, in `src/Braids/Permutation.agda`:
 
