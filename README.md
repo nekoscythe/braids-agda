@@ -2,8 +2,9 @@
 
 Braid groups in Cubical Agda. The two main results are the short exact sequence
 1 → P → B → S → 1 and Artin's theorem that the braid group acts faithfully on a
-free group. Braids can also be run as programs on one qubit made of three Fibonacci
-anyons, with exact results. [docs/theory.md](docs/theory.md) explains the ideas and
+free group. Forgetting a strand splits the pure braid group into a free group and a smaller
+pure braid group. Braids can also be run as programs on one qubit made of three
+Fibonacci anyons, with exact results. [docs/theory.md](docs/theory.md) explains the ideas and
 draws the squares.
 
 **`n` counts generators, not strands.** There are `n+1` strands, so
@@ -37,7 +38,22 @@ artin-injective : (n : ℕ) → isInjective (artin n)
 artin-faithful : (b c : B n) → (∀ k → η k ◂ b ≡ η k ◂ c) → b ≡ c
 ```
 
-The library's `isInjective` means that the kernel is trivial. The second form
+The library's `isInjective` means that the kernel is trivial.
+
+In `src/Braids/Splitting.agda`, forgetting strand 0 gives a short exact sequence
+that splits:
+
+```agda
+freeSequence : (n : ℕ) → IsShortExact (pushP n) (drop n)
+--   1 → Free (suc n) → PureBraidGroup (suc n) → PureBraidGroup n → 1
+
+drop-add : (q : P n) → fst (drop n) (fst (addP n) q) ≡ q
+
+pureSplitting : (n : ℕ) → Iso (P (suc n)) (F (suc n) × P n)
+```
+
+So every pure braid is `push f ∙ add q` for exactly one word f and one pure braid
+q, and `add-push` says how the two pieces swap places. The second form
 says that two braids are equal as soon as they do the same to each of the `n+1`
 letters.
 
@@ -74,6 +90,8 @@ To try your own, open that file in an editor and normalise a term such as
 | `forget n` | the homomorphism from pure braids to braids that drops the labelling | `Braids/PureBraidGroup.agda` |
 | `g ◂ b`, `artin n` | Artin's action on words in `n+1` letters: `σ i` sends `xᵢ` to `xᵢ xᵢ₊₁ xᵢ⁻¹` and `xᵢ₊₁` to `xᵢ` | `Braids/ArtinAction.agda` |
 | `push`, `add`, `slide` | the three pieces of a combed braid | `Braids/Combing.agda` |
+| `isPure b` | every strand of b ends where it starts | `Braids/Splitting.agda` |
+| `pushP n`, `addP n`, `drop n` | `push` and `add` as maps of pure braid groups, and the map that forgets strand 0 | `Braids/Splitting.agda` |
 | `Program n`, `⟦ w ⟧` | braid words, and the braid of a word | `Braids/Programs.agda` |
 | `run`, `carry` | what a program or a braid does to a point of a set | `Braids/Programs.agda` |
 | `Quadratic` | a commutative ring with a root of z² = pz + q added | `Braids/Quadratic.agda` |
@@ -140,6 +158,18 @@ About Artin's action, in `src/Braids/ArtinAction.agda`, `Combing.agda` and
 | `artin-injective`, `artin-faithful` | Artin's action is faithful |
 | `discreteBraid` | it can be decided whether two braids are equal |
 
+About forgetting a strand, in `src/Braids/Splitting.agda`:
+
+| Name | Statement |
+| --- | --- |
+| `push-injective` | `push` is injective, so the free group sits inside the braid group |
+| `isPropCombed` | a braid can be written as `push f ∙ add b` in at most one way |
+| `pure→combed` | a pure braid can be written so, with no slide |
+| `freeSequence` | 1 → F → P (n+1) → P n → 1 is short exact, with `push` and `drop` |
+| `drop-add` | `add` is a section of `drop`, so the sequence splits |
+| `pureSplitting` | every pure braid is `push f ∙ add q` for exactly one f and q |
+| `add-push` | `add q ∙ push g ≡ push (g ◂ q⁻¹) ∙ add q`: the pure braid group is a semidirect product |
+
 About programs and gates, in `src/Braids/Programs.agda`, `Representations.agda` and
 `Fibonacci.agda`:
 
@@ -162,8 +192,8 @@ group on two strands is ℤ (`BraidGroup₂≅ℤ`).
 - Which automorphisms of the free group come from braids. (Artin's answer: those
   that send each letter to a conjugate of a letter and fix the product of all
   letters.)
-- That the pieces of a combed braid are unique, and so that the pure braid group
-  splits as a semidirect product. Only existence is proved.
+- The semidirect product as a group built on its own, with an isomorphism to the
+  pure braid group. `pureSplitting` and `add-push` give the same content.
 - Generators and relations for the pure braid group.
 - That braid programs come as close as you like to every gate on the qubit. Gates on
   two qubits are not treated.

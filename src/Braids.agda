@@ -18,12 +18,14 @@ Reading order:
     Braids.Actions          how a braid acts on a set; the universal property of B
     Braids.Permutation      the homomorphism B → S; it is surjective
     Braids.PureBraidGroup   the pure braid group; it is the kernel of B → S
+    Braids.ShortExact       short exact sequences of groups
     this file               the short exact sequence
 
     Braids.Conjugation      a x a⁻¹ in any group
     Braids.ArtinAction      Artin's homomorphism  B → Aut F,  F a free group
     Braids.Combing          every braid is  push f ∙ add b' ∙ slide k
     Braids.ArtinFaithful    Artin's theorem: B → Aut F is injective
+    Braids.Splitting        forgetting a strand:  1 → F → P (suc n) → P n → 1  splits
 
     Braids.TwoStrands       a check: on two strands the braid group is ℤ
 
@@ -47,6 +49,7 @@ open import Cubical.Algebra.Group.MorphismProperties using (isPropIsInKer)
 open import Cubical.Algebra.SymmetricGroup using (FinSymGroup)
 open import Cubical.HITs.PropositionalTruncation as PT using (∣_∣₁)
 
+open import Braids.ShortExact public
 open import Braids.AdjacentSwaps public
 open import Braids.BraidGroup public
 open import Braids.Actions public
@@ -55,20 +58,11 @@ open import Braids.PureBraidGroup public
 open import Braids.ArtinAction public using (Free ; F ; _◂_ ; artin ; letter-moves)
 open import Braids.Combing public using (push ; add ; slide ; comb)
 open import Braids.ArtinFaithful public using (artin-injective ; artin-faithful ; discreteBraid)
+open import Braids.Splitting public
+  using (isPure ; push-injective ; isPropCombed ; pushP ; addP ; drop ; drop-add ; freeSequence ; pureSplitting ; add-push)
 open import Braids.TwoStrands public using (BraidGroup₂≅ℤ)
 open import Braids.Programs public using (Letter ; over ; under ; Program ; ⟦_⟧ ; program)
 import Braids.Fibonacci
-
--- The sequence 1 → N → G → Q → 1, with maps ι : N → G and π : G → Q, is short
--- exact.  The three conditions are the library's:
---   isInjective ι   if ι x = 1 then x = 1
---   IsExact ι π     each g in G is in the image of ι if and only if π g = 1
---   isSurjective π  each q in Q is in the image of π
-record IsShortExact {N G Q : Group ℓ-zero} (ι : GroupHom N G) (π : GroupHom G Q) : Type where
-  field
-    injective     : isInjective ι
-    image≡kernel  : IsExact ι π
-    surjective    : isSurjective π
 
 open IsShortExact
 

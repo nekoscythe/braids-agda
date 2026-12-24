@@ -191,8 +191,53 @@ faithful, unlike Artin's.
   [Topological Quantum Gates in Homotopy Type Theory](https://arxiv.org/abs/2303.02382),
   also describe a gate as transport, but in a family over the *pure* braid group
   that they build from the map that forgets strands. Here the gates are given by
-  matrices instead. That construction is not done here; the map that forgets
-  strands is the next step towards it.
+  matrices instead. The map that forgets strands is now here (section 9); their
+  family of gates over it is not.
 - Later work of Sati and Schreiber looks at other anyons and other groups of gates.
   `Braids/Representations.agda` works for any commutative ring and any number of
   strands, so other gates given by two by two matrices can be put in the same way.
+
+## 9. Forgetting a strand
+
+Take a pure braid on n+2 strands and forget strand 0. What remains is a pure braid
+on the other n+1 strands. This is a homomorphism `drop`, but only on pure braids:
+on all braids it is not even defined, because strand 0 may end anywhere.
+
+**Defining it.** By section 5, a braid that brings strand 0 back can be combed as
+`push f ∙ add b`, and `drop` gives b. This needs the pieces to be unique
+(`isPropCombed`):
+
+1. b is fixed by what it does to the letters x₁, ..., xₙ₊₁ once x₀ is forgotten.
+   By Artin's theorem that fixes b.
+2. Then `push f = push g`. The map `push` is injective, by the argument of
+   step 3 in section 5: if `push f = 1` then x₀ is fixed, so f = 1.
+
+**The sequence.** The words f with `drop (push f) = 1` are exactly the kernel:
+
+                push              drop
+     1 — > F (n+1) — — — > P (n+2) — — — > P (n+1) — > 1
+                                  < — — — —
+                                     add               drop ∘ add = id
+
+`add` puts in a strand 0 that does not move, so `drop ∘ add = id` and the sequence
+splits (`freeSequence`, `drop-add`). Every pure braid is `push f ∙ add q` for
+exactly one f and q (`pureSplitting`), and the two kinds of piece swap places by
+Artin's action. This is the square of section 5, now for pure braids:
+
+               push (g ◂ q⁻¹)
+            ∙ — — — — — — — — > ∙
+            ^                   ^
+      add q |                   | add q          add q ∙ push g = push (g ◂ q⁻¹) ∙ add q
+            |                   |
+            ∙ — — — — — — — — > ∙
+                    push g
+
+So the pure braid group on n+2 strands is a semidirect product of the free group
+on n+1 letters and the pure braid group on n+1 strands. Doing this again and again
+gives the classical description: the pure braid group is built from free groups,
+one for each strand.
+
+**A practical point.** Agda cannot find b from the place where strand k of b ends,
+nor from "b is pure". Leaving such a b to be guessed made Agda unfold transports
+and stall. So `perm` is opaque, and the lemmas take b explicitly.
+
