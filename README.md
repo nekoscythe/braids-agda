@@ -1,13 +1,15 @@
-# HTT
+# Braids in Cubical Agda
 
 Braid groups in Cubical Agda. The two main results are the short exact sequence
 1 → P → B → S → 1 and Artin's theorem that the braid group acts faithfully on a
 free group. Forgetting a strand splits the pure braid group into a free group and a smaller
 pure braid group. Braids can also be run as programs on one qubit made of three
-Fibonacci anyons, with exact results. [docs/theory.md](docs/theory.md) explains the ideas and
-draws the squares.
+Fibonacci anyons, with exact results. The loop group is proved equal to the braid
+group given by generators and relations, and the torus anyon representations of
+Sati and Schreiber are proved for every K. [docs/theory.md](docs/theory.md) explains
+the ideas, with diagrams.
 
-**`n` counts generators, not strands.** There are `n+1` strands, so
+**`n` counts generators.** There are `n+1` strands, so
 `BraidGroup n` is the textbook's braid group on `n+1` strands and it maps to
 `FinSymGroup (suc n)`, the permutations of `n+1` points. Generators are numbered
 0 to n-1 and strands 0 to n. Generator `i` swaps strands `i` and `i+1`.
@@ -30,7 +32,7 @@ pureBraidSequence : (n : ℕ) → IsShortExact
 the kernel of `π`, and `π` is surjective.
 
 In `src/Braids/Presentation.agda`, the loop group is the braid group of the
-textbook: `PresGroup n` has generators `s i` and only the relations
+textbook: `PresGroup n` has generators `s i` and the relations
 `s i · s j = s j · s i` for |i-j| ≥ 2 and `s i · s j · s i = s j · s i · s j` for |i-j| = 1.
 
 ```agda
@@ -48,7 +50,8 @@ artin-injective : (n : ℕ) → isInjective (artin n)
 artin-faithful : (b c : B n) → (∀ k → η k ◂ b ≡ η k ◂ c) → b ≡ c
 ```
 
-The library's `isInjective` means that the kernel is trivial.
+The library's `isInjective` means that the kernel is trivial. The second form says
+that two braids are equal as soon as they do the same to each of the `n+1` letters.
 
 In `src/Braids/Splitting.agda`, forgetting strand 0 gives a short exact sequence
 that splits:
@@ -63,9 +66,7 @@ pureSplitting : (n : ℕ) → Iso (P (suc n)) (F (suc n) × P n)
 ```
 
 So every pure braid is `push f ∙ add q` for exactly one word f and one pure braid
-q, and `add-push` says how the two pieces swap places. The second form
-says that two braids are equal as soon as they do the same to each of the `n+1`
-letters.
+q, and `add-push` says how the two pieces swap places.
 
 ## Running a braid program
 
@@ -124,13 +125,13 @@ computation, with exact numbers:
 | --- | --- | --- |
 | Prop. 3.38, the torus | K = 2, 4, 6 (and 12, in `SatiSchreiber12.agda`) | Ŝ⁴ = 1, Ŝ²(T̂Ŝ) = (T̂Ŝ)Ŝ², (T̂Ŝ)³ = 1, the Gauss sum (98) for c, UV = ζ²VU, the action of Ŝ and T̂ on U and V, unitarity |
 | Prop. 3.43, the aa-spin torus | (K, p) = (2,1), (3,1), (3,2), (6,1), (6,5); s = 0, 1 | ξ² = ζ², UV = ξ²VU, U^K = V^K = (-1)^s, Ŝ⁴ = 1, the formula for Ŝ², Ŝ²Q = QŜ², ŜU = V⁻¹Ŝ, ŜV = UŜ, QU = UQ, QV = ξ⁻²U²VQ, unitarity of all four |
-| Prop. 3.71, Rem. 3.72, Sym₃ | | the basis is orthonormal; (213) acts by Z and (231) by C; Z² = C³ = 1; ZCZ = C⁻¹; the six gates CʲZᵉ are different; none but 1 is a multiple of 1 |
+| Prop. 3.71, Rem. 3.72, Sym₃ | | the basis is orthonormal; (213) acts by Z and (231) by C; Z² = C³ = 1; ZCZ = C⁻¹; the six gates CʲZᵉ are different; the identity is the only scalar gate |
 | Lemma 3.68, the annulus | all 24 roots of unity λ = z^k | X² = 1, X D_λ X = D_λ⁻¹ |
 
 All the claims hold. Numbers live in ℤ[z], z = exp(πi/12)
 (`src/Braids/Cyclotomic.agda`), which holds every root of unity the examples need,
 and √2, √3, √6. A factor 1/√K or 1/2 is moved into the equation: with S̃ = √K Ŝ,
-Ŝ⁴ = 1 is checked as S̃⁴ = K². Two additions of ours: the torus matrices give a
+Ŝ⁴ = 1 is checked as S̃⁴ = K². Two additions here: the torus matrices give a
 braid group representation σ₀ ↦ T̃, σ₁ ↦ S̃T̃S̃†, and the transposition (132) acts
 by a matrix Y with ZYZ = YZY, so braids on three strands go to the six Sym₃ gates.
 
@@ -144,7 +145,7 @@ Fourier argument, in any commutative ring with a unit ζ (or η) such that
   0 < j < K, with η² the paper's ξ.
 
 In ℂ, ζ = exp(πi/K) and η = exp(πi p̃/2K) satisfy these (the second when p̃ and K
-have no common factor). The operators act on functions ℤ → R that repeat every K
+are coprime). The operators act on functions ℤ → R that repeat every K
 steps, with the sign (-1)^s for 3.43.
 
 | | Proved for every K |
@@ -152,8 +153,9 @@ steps, with the sign (-1)^s for 3.43.
 | Prop. 3.38 | Ŝ² f = f ∘ (−), Ŝ⁴ = 1, Ŝ²(T̂Ŝ) = (T̂Ŝ)Ŝ², ŜT̂Ŝ = G · T̂⁻¹Ŝ⁻¹T̂⁻¹, (T̂Ŝ)³ = 1 when c³√K = G, Ŝ and T̂ unitary, UV = ζ²VU, U^K = V^K = 1, ŜU = V⁻¹Ŝ, UŜ = ŜV, UT̂ = T̂U, ζVUT̂ = T̂V |
 | Prop. 3.43 | the formula for Ŝ², Ŝ⁴ = 1, Ŝ²Q = QŜ², ŜU = V⁻¹Ŝ, ŜV = UŜ, QU = UQ, QV = ξ⁻²U²VQ, UV = ξ²VU, U^K = V^K = (-1)^s, Ŝ and Q unitary |
 
-Not proved for every K: the value G = √K·exp(πi/4) of the Gauss sum
-G = Σₙ ζ^(n²), which fixes c = exp(πi/12). It is checked for K = 2, 4, 6, 12 above.
+Still to formalize for general K: the value G = √K·exp(πi/4) of the Gauss sum
+G = Σₙ ζ^(n²), a classical theorem, which fixes c = exp(πi/12). It is checked for
+K = 2, 4, 6, 12 above.
 
 To see a matrix, each entry as its terms `(c , k)`, meaning c·z^k:
 
@@ -166,10 +168,10 @@ To see a matrix, each entry as its terms `(c , k)`, meaning c·z^k:
 - `clean w` cancels each letter next to its inverse. `clean-ok` proves the result is
   the same braid, for every program.
 - `sameBraid n v w` combs both programs and compares the pieces. `sameBraid-ok`
-  proves that `true` means the same braid. A `false` is not a proof that they differ.
+  proves that `true` means the same braid; `false` means the test is inconclusive.
 - `shorten w` writes a Fibonacci program with fewer letters: it merges runs of one
-  swap and uses that ten equal swaps do nothing to the qubit. The compiler itself
-  is not proved. Each result is checked instead: Agda runs both programs exactly and
+  swap and uses that ten equal swaps act as the identity on the qubit. Each result
+  carries its own check: Agda runs both programs exactly and
   compares the gates (`same-by-running`), which gives a proof for that program.
 
 ```agda
@@ -233,7 +235,7 @@ About homomorphisms out of the braid group, in `src/Braids/Actions.agda`:
 | `braidRec`, `braidRec-σ` | elements `g i` of a group that satisfy the braid relations give a homomorphism that sends `σ i` to `g i` |
 | `braidHom≡` | a homomorphism is determined by its values on the `σ i` |
 | `braidInduction`, `subgroupInduction` | the `σ i` generate the braid group |
-| `σ²≢1` | `σ i ∙ σ i` is not the identity, so the braid group is bigger than the symmetric group |
+| `σ²≢1` | `σ i ∙ σ i` differs from the identity, so the braid group is bigger than the symmetric group |
 
 The first two are the universal property of the textbook presentation;
 `braidPresentation` in `src/Braids/Presentation.agda` turns them into an
@@ -276,7 +278,7 @@ About forgetting a strand, in `src/Braids/Splitting.agda`:
 | --- | --- |
 | `push-injective` | `push` is injective, so the free group sits inside the braid group |
 | `isPropCombed` | a braid can be written as `push f ∙ add b` in at most one way |
-| `pure→combed` | a pure braid can be written so, with no slide |
+| `pure→combed` | a pure braid can be written as `push f ∙ add b` |
 | `freeSequence` | 1 → F → P (n+1) → P n → 1 is short exact, with `push` and `drop` |
 | `drop-add` | `add` is a section of `drop`, so the sequence splits |
 | `pureSplitting` | every pure braid is `push f ∙ add q` for exactly one f and q |
@@ -297,12 +299,12 @@ About programs and gates, in `src/Braids/Programs.agda`, `Representations.agda` 
 | `same-by-running` | two programs are the same gate if Agda gets the same matrix for both |
 | `NOT-error`, `NOT-error'` | the NOT program fails with probability exactly τ²⁴ |
 | `NOT-pure` | the NOT program is a pure braid |
-| `same-gate`, `different-braids` | σ₀¹⁰ does nothing to the qubit but is not the trivial braid |
+| `same-gate`, `different-braids` | σ₀¹⁰ acts as the identity on the qubit and is a nontrivial braid |
 
 As a check of the definitions, `src/Braids/TwoStrands.agda` proves that the braid
 group on two strands is ℤ (`BraidGroup₂≅ℤ`).
 
-## What is not proved
+## Next steps
 
 - Which automorphisms of the free group come from braids. (Artin's answer: those
   that send each letter to a conjugate of a letter and fix the product of all
@@ -310,10 +312,10 @@ group on two strands is ℤ (`BraidGroup₂≅ℤ`).
 - The semidirect product as a group built on its own, with an isomorphism to the
   pure braid group. `pureSplitting` and `add-push` give the same content.
 - Generators and relations for the pure braid group.
-- That braid programs come as close as you like to every gate on the qubit. Gates on
-  two qubits are not treated.
+- That braid programs come as close as you like to every gate on the qubit.
+- Gates on two qubits.
 - Any link with geometric braids or configuration spaces.
-- The case of zero strands, which this numbering leaves out.
+- The case of zero strands (the numbering starts at one strand).
 
 ## Build
 

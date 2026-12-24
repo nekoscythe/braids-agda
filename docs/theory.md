@@ -109,14 +109,14 @@ another braid changes the word by Artin's action:
 **Read off the pieces.**
 
 1. b sends x₀ to a conjugate of xₖ. It fixes x₀, so k = 0.
-2. Forget strand 0. Then `push f` does nothing and b' remains, so b' fixes every
+2. Forget strand 0. Then `push f` becomes the identity and b' remains, so b' fixes every
    word. By induction b' = 1.
 3. Now b = push f. It sends x₀ to w x₀ w⁻¹, where w becomes f when x₀ is
    forgotten. Since b fixes x₀, the word w commutes with x₀.
 
 **A word that commutes with x₀ becomes trivial when x₀ is forgotten.** Take two
 copies of the free group on the other letters. Those letters walk inside a copy.
-The letter x₀ changes the copy, but only at the word 1:
+The letter x₀ changes the copy exactly at the word 1:
 
     copy 1     · · · — 1 — · · ·
                        |
@@ -125,11 +125,11 @@ The letter x₀ changes the copy, but only at the word 1:
     copy 2     · · · — 1 — · · ·
 
 Start at 1. The word w walks to the place f. Since w commutes with x₀, the letter
-x₀ must also change the copy at f. It only does that at 1, so f = 1, and b = 1.
+x₀ must also change the copy at f. That happens exactly at 1, so f = 1, and b = 1.
 
 It follows that equality of braids is decidable (`discreteBraid`): compare what the
-two braids do to each letter. The action is marked `opaque` to keep checking fast,
-so Agda will not run this on examples unless `_◂_` is unfolded.
+two braids do to each letter. The action is marked `opaque` to keep checking fast;
+to run this on examples, unfold `_◂_`.
 
 ## 6. Braids as programs
 
@@ -149,15 +149,14 @@ braid (`carry`). They agree:
              X — — — — — > X
                carry ⟦ w ⟧
 
-`carry` is what we prove things about, and it does not depend on how the braid is
-written. `run` is what Agda evaluates. This matters in practice: transport gets
+`carry` is what we prove things about, and it depends on the braid alone, whichever
+way it is written. `run` is what Agda evaluates. This matters in practice: transport gets
 several times slower with each letter, while the cost of `run` grows roughly in
 proportion to the length of the program.
 
 ## 7. A qubit from three Fibonacci anyons
 
-The information is not in the braid. It is in the joint quantum state of the
-anyons, and the braid is the program that changes it.
+The information lives in the joint quantum state of the anyons, and the braid is the program that changes it.
 
 Bring the first two of three Fibonacci anyons together, and the outcome is 1 or τ.
 A state gives each outcome a complex number, so it is a row `(x , y)`. Then
@@ -186,9 +185,9 @@ gates, because the generators generate.
 with an error probability of exactly τ²⁴, about 0.00001 (`NOT-error`). It was found
 by a computer search outside Agda. It is a pure braid (`NOT-pure`).
 
-**Different braids can be the same gate.** σ₀¹⁰ does nothing to the qubit, but it
-is not the trivial braid (`same-gate`, `different-braids`). So this action is not
-faithful, unlike Artin's.
+**Different braids can be the same gate.** σ₀¹⁰ acts as the identity on the qubit, and
+it is a nontrivial braid (`same-gate`, `different-braids`). So this action forgets
+information, while Artin's is faithful.
 
 ## 8. How this relates to the literature
 
@@ -196,10 +195,10 @@ faithful, unlike Artin's.
   [Non-Abelian anyons and topological quantum computation](https://arxiv.org/abs/0707.1889).
 - Myers, Sati and Schreiber,
   [Topological Quantum Gates in Homotopy Type Theory](https://arxiv.org/abs/2303.02382),
-  also describe a gate as transport, but in a family over the *pure* braid group
+  also describe a gate as transport, in a family over the *pure* braid group
   that they build from the map that forgets strands. Here the gates are given by
-  matrices instead. The map that forgets strands is now here (section 9); their
-  family of gates over it is not.
+  matrices. The map that forgets strands is here too (section 9); their family of
+  gates over it is a next step.
 - Later work of Sati and Schreiber looks at other anyons and other groups of gates.
   `Braids/Representations.agda` works for any commutative ring and any number of
   strands, so other gates given by two by two matrices can be put in the same way.
@@ -207,8 +206,8 @@ faithful, unlike Artin's.
 ## 9. Forgetting a strand
 
 Take a pure braid on n+2 strands and forget strand 0. What remains is a pure braid
-on the other n+1 strands. This is a homomorphism `drop`, but only on pure braids:
-on all braids it is not even defined, because strand 0 may end anywhere.
+on the other n+1 strands. This is a homomorphism `drop` on pure braids, the braids
+that bring strand 0 back to place 0.
 
 **Defining it.** By section 5, a braid that brings strand 0 back can be combed as
 `push f ∙ add b`, and `drop` gives b. This needs the pieces to be unique
@@ -226,7 +225,7 @@ on all braids it is not even defined, because strand 0 may end anywhere.
                                   < — — — —
                                      add               drop ∘ add = id
 
-`add` puts in a strand 0 that does not move, so `drop ∘ add = id` and the sequence
+`add` puts in a strand 0 that stays in place, so `drop ∘ add = id` and the sequence
 splits (`freeSequence`, `drop-add`). Every pure braid is `push f ∙ add q` for
 exactly one f and q (`pureSplitting`), and the two kinds of piece swap places by
 Artin's action. This is the square of section 5, now for pure braids:
@@ -244,14 +243,14 @@ on n+1 letters and the pure braid group on n+1 strands. Doing this again and aga
 gives the classical description: the pure braid group is built from free groups,
 one for each strand.
 
-**A practical point.** Agda cannot find b from the place where strand k of b ends,
-nor from "b is pure". Leaving such a b to be guessed made Agda unfold transports
-and stall. So `perm` is opaque, and the lemmas take b explicitly.
+**A practical point.** The lemmas take b explicitly and `perm` is opaque. When Agda
+had to guess b from the place where strand k of b ends, or from "b is pure", it
+unfolded transports and stalled.
 
 ## 10. Combing by computation
 
-The proofs of sections 5 and 9 say that the pieces of a combed braid exist, but
-Agda cannot run them. `combW` does the same thing on lists, which Agda can run.
+The proofs of sections 5 and 9 say that the pieces of a combed braid exist.
+`combW` computes them, working on lists, which Agda runs.
 It reads a program one letter at a time and keeps the braid so far as
 
     add c ∙ push f ∙ slide k        c a program, f a reduced word, k a place
@@ -272,19 +271,19 @@ torus, an annulus and a sphere with three punctures, and claim equations between
 them: the relations of the modular group, the Heisenberg relations, unitarity.
 For a given K these are finite claims about matrices whose entries are roots of
 unity. Agda can check each one by computing both sides exactly, in the ring ℤ[z]
-with z = exp(πi/12). That ring has no zero divisors, so equal coefficients mean
+with z = exp(πi/12). That ring is an integral domain, so equal coefficients mean
 equal numbers, and a computed `true` turns into a proof of the equation.
 
 The examples catch the usual slips: a wrong sign, a wrong normalization, a wrong
-power of ξ. None turned up. `Braids.TorusAllK` then proves the torus claims for
+power of ξ. Every claim held. `Braids.TorusAllK` then proves the torus claims for
 every K, by the Fourier sums of the paper's proofs. A vector is a function
 f : ℤ → R that repeats every K steps (up to the sign (-1)^s for the aa-spin
 torus), so sums over 0 … K−1 may be shifted and reflected freely. The one fact
 about roots of unity that is used is orthogonality: Σ_{i<K} ζ^(2ij) is K for
 j = 0 and 0 for 0 < j < K. Then Ŝ² sends f to f ∘ (−) (`SS`), and the other
 relations follow by moving exponents around. The ring R is arbitrary, so the
-same proof covers ℂ and every finite field with the right roots of unity. What
-is not proved for every K is the value of the Gauss sum Σₙ ζ^(n²) = √K·e^(πi/4);
+same proof covers ℂ and every finite field with the right roots of unity. Still
+to formalize for general K is the value of the Gauss sum Σₙ ζ^(n²) = √K·e^(πi/4);
 the relation (T̂Ŝ)³ = 1 is proved assuming the paper's choice (98) of c, and the
 value is checked for K = 2, 4, 6, 12.
 
@@ -295,9 +294,9 @@ are two ways to trust it. One is to prove it correct once: `clean` only cancels
 σ σ⁻¹, and `clean-ok` proves it keeps the braid. The other is to check each
 output: `shorten` uses that σᵢ¹⁰ is the identity gate for Fibonacci anyons, and
 for each program Agda runs the input and the output exactly and compares the two
-gates. That comparison is the proof, so a wrong output cannot get through.
+gates. That comparison is the proof, so every output that passes is correct.
 
 `sameBraid` decides the same braid by combing (section 10). Its `true` is proved
-sound. A `false` would need the combed words to be unique, which we have not
-proved for words.
+sound. Proving `false` sound is a next step: it needs the combed words to be
+unique.
 

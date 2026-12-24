@@ -39,7 +39,7 @@ THE THEOREMS, for every periodic f:
     ζVUT   ζ V U T = T V
 
 The relation (T̂Ŝ)³ = 1 holds with the paper's normalization (98), c³ = G/√K.
-NOT PROVED HERE: the value G = √K · exp(πi/4) of the Gauss sum, which the paper
+STILL TO FORMALIZE FOR GENERAL K: the value G = √K · exp(πi/4) of the Gauss sum, which the paper
 uses to take c = exp(πi/12).  Braids.SatiSchreiber checks that value for
 K = 2, 4, 6, 12.
 
@@ -415,7 +415,7 @@ Write a n = 2n + s.  The hypotheses are
     η^(4K) = 1                                          (ηᴹ)
     Σ_{i<K} η^(4ij) = 0   for 0 < j < K                 (orth)
 
-and in ℂ the second holds when p̃ and K have no common factor.  The vectors are
+and in ℂ the second holds when p̃ and K are coprime.  The vectors are
 twisted:  f (n + K) = σ f n  with  σ = η^(2Ks),  which is (-1)^s in ℂ.  With
 Ŝ = S/√K and Q dropping the paper's scalar exp(-πi/6):
 
