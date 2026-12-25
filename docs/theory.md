@@ -282,10 +282,26 @@ torus), so sums over 0 … K−1 may be shifted and reflected freely. The one fa
 about roots of unity that is used is orthogonality: Σ_{i<K} ζ^(2ij) is K for
 j = 0 and 0 for 0 < j < K. Then Ŝ² sends f to f ∘ (−) (`SS`), and the other
 relations follow by moving exponents around. The ring R is arbitrary, so the
-same proof covers ℂ and every finite field with the right roots of unity. Still
-to formalize for general K is the value of the Gauss sum Σₙ ζ^(n²) = √K·e^(πi/4);
-the relation (T̂Ŝ)³ = 1 is proved assuming the paper's choice (98) of c, and the
-value is checked for K = 2, 4, 6, 12.
+same proof covers ℂ and every finite field with the right roots of unity. The
+relation (T̂Ŝ)³ = 1 holds with the paper's normalization (98), c³√K = G.
+
+`Braids.GaussSum` proves the value of the Gauss sum with its sign,
+Σ_{n<K} ζ^(n²) = √K·e^(πi/4), for every even K, so the paper's choice c = e^(πi/12)
+satisfies (98). The ring is again arbitrary, with two facts about ζ that hold in ℂ:
+ζ^K = −1, and ζ^b − ζ^(−b) = i·s with s positive for 0 < b < K (in ℂ,
+s = 2 sin(πb/K) and i = ζ^(K/2)). "Positive" is a predicate that holds for 1, is
+closed under products, and holds only for invertible numbers. The theorem gives
+G = (1 + i)·P with P positive and 2P² = K, which in ℂ says P = √(K/2).
+
+The proof follows Gauss. Gaussian binomial coefficients satisfy
+Σ_{k≤m} [m k]_{s²} s^k = ∏_{j=1}^{m} (1 + s^j). Take s = ζ^(K−1) = −ζ⁻¹ and
+m = K − 1: then s² = ζ^(−2) has order K, each coefficient is a power of ζ, and the
+left side becomes G. So G = ∏_{j=1}^{K−1} (1 + η^j) with η = ζ^(K−1). The factors
+j and K − j multiply to η^j − η^(−j), which is ±i times the positive s_j, and the
+middle factor j = K/2 is 1 + η^(K/2); the signs and the powers of i multiply to
+1 + i. For Ḡ = Σₙ ζ^(−n²) the same argument with ζ⁻¹ gives (1 − i)·P, and
+orthogonality gives G·Ḡ = K, so 2P² = K. The value is also checked by computation
+for K = 2, 4, 6, 12.
 
 ## 12. Compiling with certificates
 

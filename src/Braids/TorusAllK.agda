@@ -39,9 +39,10 @@ THE THEOREMS, for every periodic f:
     ζVUT   ζ V U T = T V
 
 The relation (T̂Ŝ)³ = 1 holds with the paper's normalization (98), c³ = G/√K.
-STILL TO FORMALIZE FOR GENERAL K: the value G = √K · exp(πi/4) of the Gauss sum, which the paper
-uses to take c = exp(πi/12).  Braids.SatiSchreiber checks that value for
-K = 2, 4, 6, 12.
+Braids.GaussSum proves the value G = √K · exp(πi/4) of the Gauss sum for every
+even K, with its sign, so the paper's choice c = exp(πi/12) satisfies (98)
+(TS³-normalized there).  Braids.SatiSchreiber also checks that value by
+computation for K = 2, 4, 6, 12.
 
 A note on the proofs.  Each equation of exponents is proved by the ring solver
 with every number written as a variable, then used with the number put in:

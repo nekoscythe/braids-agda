@@ -152,10 +152,30 @@ steps, with the sign (-1)^s for 3.43.
 | --- | --- |
 | Prop. 3.38 | Ŝ² f = f ∘ (−), Ŝ⁴ = 1, Ŝ²(T̂Ŝ) = (T̂Ŝ)Ŝ², ŜT̂Ŝ = G · T̂⁻¹Ŝ⁻¹T̂⁻¹, (T̂Ŝ)³ = 1 when c³√K = G, Ŝ and T̂ unitary, UV = ζ²VU, U^K = V^K = 1, ŜU = V⁻¹Ŝ, UŜ = ŜV, UT̂ = T̂U, ζVUT̂ = T̂V |
 | Prop. 3.43 | the formula for Ŝ², Ŝ⁴ = 1, Ŝ²Q = QŜ², ŜU = V⁻¹Ŝ, ŜV = UŜ, QU = UQ, QV = ξ⁻²U²VQ, UV = ξ²VU, U^K = V^K = (-1)^s, Ŝ and Q unitary |
+| The Gauss sum (98), K even | G = Σ_{n<K} ζ^(n²) = √K·exp(πi/4) with its sign; G·Ḡ = K; G² = iK; c = exp(πi/12) gives c³√K = G, so (T̂Ŝ)³ = 1 |
 
-Still to formalize for general K: the value G = √K·exp(πi/4) of the Gauss sum
-G = Σₙ ζ^(n²), a classical theorem, which fixes c = exp(πi/12). It is checked for
-K = 2, 4, 6, 12 above.
+### The Gauss sum, with its sign
+
+`src/Braids/GaussSum.agda` proves, for every even K, the value
+
+    G = Σ_{n<K} ζ^(n²) = √K · exp(πi/4),    ζ = exp(πi/K),
+
+that the paper uses to take c = exp(πi/12). It works in any commutative ring
+with a predicate Pos ("is a positive real number") that holds for 1, is closed
+under products, and holds only for invertible elements, and a unit ζ with
+
+- ζ^K = -1;
+- for 0 < b < K, ζ^b - ζ^(-b) = i·s with Pos s, where i = ζ^(K/2).
+
+In ℂ these hold, with s = 2 sin(πb/K). The theorem `gauss-sum` gives
+G = (1 + i)·P with Pos P and 2P² = K, so P = √(K/2) and G = √K·exp(πi/4) in ℂ.
+On the way it proves G·Ḡ = K and G² = iK, with Ḡ = Σₙ ζ^(-n²), and writes G as the
+product ∏_{j=1}^{K-1} (1 + η^j) with η = ζ^(K-1), from an identity of Gauss for
+Gaussian binomial coefficients (`src/Braids/GaussianBinomials.agda`).
+`normalization` turns this into c³√K = G for any r, c with r² = 2 and
+c³r = 1 + i (in ℂ, r = √2 and c = exp(πi/12)), and `TS³-normalized` into
+(T̂Ŝ)³ = 1 for the operators of `TorusAllK`. The value is also checked by
+computation for K = 2, 4, 6, 12 above.
 
 To see a matrix, each entry as its terms `(c , k)`, meaning c·z^k:
 
@@ -273,6 +293,7 @@ formula, which gives back τ × τ = 1 + τ.
 | `matrix b`, `runMatrix w` | the gate of a braid, and of a program | `Braids/Representations.agda` |
 | `Number`, `z^ k`, `bar` | ℤ[z] with z = exp(πi/12), its powers, and complex conjugation | `Braids/Cyclotomic.agda` |
 | `Matrix`, `_⋆_`, `adjoint` | matrices of any size as lists, for computing | `Braids/MatrixLists.agda` |
+| `∑`, `∏`, `B m k` | finite sums and products, and Gaussian binomial coefficients in a commutative ring | `Braids/GaussianBinomials.agda` |
 | `clean`, `sameBraid`, `shorten` | cancelling, a test for the same braid, and shorter Fibonacci programs | `Braids/Compile.agda` |
 | `State k`, `gate M i` | states of k sites with d levels each, and the matrix M applied to the sites i and i+1 | `Braids/YangBaxter.agda` |
 | `YangBaxterEquation M` | (M⊗1)(1⊗M)(M⊗1) = (1⊗M)(M⊗1)(1⊗M) on three sites | `Braids/YangBaxter.agda` |
