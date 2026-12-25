@@ -414,3 +414,51 @@ is [[1, φ], [φ, −1]], with s² = D² = 1 + φ². The Verlinde formula
 D² N^c_{ab} = Σ_x s_ax s_bx s_cx / d_x then gives back the fusion rules
 (`FibonacciTwists.agda`).
 
+## 15. Infinitely many gates, and density
+
+How many gates can braids make on one Fibonacci qubit? The ten-fold twist σ₀¹⁰ is
+the identity (section 7), so single generators give only finitely many. The braid
+σ₀σ₁⁻¹ gives infinitely many.
+
+**Its gate.** M = R · (F R⁻¹ F) has determinant 1 and trace t = 1 − τ = τ² ≈ 0.38.
+For a 2 × 2 matrix of determinant 1, Cayley–Hamilton says M² = tM − 1, so the
+traces tₙ = tr(Mⁿ) satisfy t₀ = 2, t₁ = t and tₙ₊₂ = t·tₙ₊₁ − tₙ.
+
+**The other root.** ζ ↦ ζ² is a ring automorphism of ℤ[ζ], so it commutes with
+products and traces. It sends τ = ζ + ζ⁻¹ to ζ² + ζ⁻² = −φ, with φ = (1 + √5)/2.
+So it sends t to t' = 1 + φ = φ² ≈ 2.62, a real number bigger than 2. With t' > 2,
+the recursion makes the conjugate traces t'ₙ strictly increasing, so t'ₙ > 2 for
+n ≥ 1. If Mⁿ were c·1, the determinant would give c² = 1 and the trace tₙ = 2c,
+so tₙ² = 4 and t'ₙ² = 4. So no power of M is a scalar, and different powers are
+different gates, even up to a phase: Mᵐ = c·Mⁿ with m > n would make Mᵐ⁻ⁿ a
+scalar.
+
+**Positivity without real numbers.** The numbers p − qτ, with p and q natural
+numbers, become p + qφ under the automorphism, so they are "positive on the other
+side". They are closed under sums and products, since τ² = 1 − τ:
+(p − qτ)(r − sτ) = (pr + qs) − (ps + qr + qs)τ. The trace of M³ is 2 − 5τ, which
+is 2 plus one of them. For the powers of M³ the recursion then keeps every trace of
+the form 2 plus one of them with a non-zero τ coefficient, and the square of such a
+number has a non-zero τ coefficient, so it is not 4. Everything is a statement
+about pairs of natural numbers (`NoScalarPowers`), and a scalar power of M would
+give a scalar power of M³ (`PowersOf`).
+
+**Not in a circle of rotations.** Divide σ₀ and σ₁ by a common phase so that both
+have determinant 1: g = μσ₀ and h = μσ₁ with μ² = −ζ³. Their squares are exact
+matrices, and g²h² ≠ ±h²g² by computation. In SU(2), a maximal torus T is a circle
+of rotations about one axis, and its normalizer N(T) contains T with index 2. So
+every square in N(T) lies in T, and squares commute. Hence g and h lie in no N(T).
+
+**The cited step.** Every closed subgroup of SU(2) is finite, lies in some N(T),
+or is SU(2) (a standard fact about compact Lie groups; see Bröcker and tom Dieck,
+*Representations of Compact Lie Groups*). The closure of the group of g and h is
+infinite and lies in no N(T), so it is SU(2). Every gate, up to a global phase, is
+then a limit of braid gates. This is the three-strand case of Freedman, Larsen and
+Wang, [The two-eigenvalue problem and density of Jones representation of braid
+groups](https://arxiv.org/abs/math/0103200). The two facts are proved in Agda; the
+classification and the limit are on paper, because the repository has no real
+numbers.
+
+**The basis.** Both facts are checked for the genuine unitary gates and for the
+rescaled gates of section 7. These differ by conjugation by a diagonal matrix
+(section 14), which keeps products, determinants and traces.

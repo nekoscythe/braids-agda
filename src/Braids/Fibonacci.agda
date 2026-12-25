@@ -11,7 +11,9 @@ strands becomes a gate, and every program can be run with exact numbers:
     NOT                   a program for the NOT gate, with its exact error
     same-gate             different braids can be the same gate
 
-Not proved: that programs come as close as you like to every gate on the qubit.
+Programs come as close as you like to every gate on the qubit, up to a phase:
+Braids.FibonacciInfinitelyManyGates and Braids.FibonacciDensity prove the two
+algebraic facts, and cite a classical theorem about SU(2) for the last step.
 -}
 module Braids.Fibonacci where
 

@@ -268,6 +268,42 @@ symbols, proves the ribbon relation R^{ab}_c R^{ba}_c = θ_c/(θ_a θ_b), builds
 S matrix from the twists, shows that it is unitary, and checks the Verlinde
 formula, which gives back τ × τ = 1 + τ.
 
+## Infinitely many Fibonacci gates, and density
+
+`src/Braids/FibonacciInfinitelyManyGates.agda` proves that the braid σ₀σ₁⁻¹ has
+infinitely many different powers on the Fibonacci qubit, even up to a global
+phase. Its gate M has determinant 1 and trace t = 1 − τ = τ². The automorphism
+ζ ↦ ζ² of ℤ[ζ] sends τ to −φ, so it sends t to t' = 1 + φ = φ², which is bigger
+than 2. By Cayley–Hamilton the traces of the powers satisfy tₙ₊₂ = t·tₙ₊₁ − tₙ, and
+with t' > 2 the conjugate traces grow. A scalar power Mⁿ = c·1 would give c² = 1
+and tₙ² = 4. The proof stays in ℤ[τ]: the numbers p − qτ with p, q natural become
+p + qφ under the automorphism, they are closed under sums and products, and the
+trace of M³ is 2 − 5τ, which is 2 plus one of them.
+
+```agda
+powers-not-scalar     : ∀ n c → pow M (suc n) ≡ c ·ₘ one → ⊥
+powers-differ         : ∀ m n c → pow M m ≡ c ·ₘ pow M n → m ≡ n
+infinitely-many-gates : ∀ m n → gates m ≡ gates n → m ≡ n   -- gates n = (σ₀σ₁⁻¹)ⁿ
+```
+
+These hold for the gates of `FibonacciGates.agda` (`Rescaled`) and for the genuine
+unitary gates (`Genuine`).
+
+`src/Braids/FibonacciDensity.agda` proves the second fact that density needs. With
+a phase μ with μ² = −ζ³, the gates g = μσ₀ and h = μσ₁ lie in SU(2), and their
+squares, which are exact, satisfy g²h² ≠ h²g² and g²h² ≠ −h²g²
+(`squares-do-not-commute`, `squares-do-not-anticommute`). In the normalizer N(T)
+of a circle T of SU(2) every square lies in T, and T is abelian, so g and h lie in
+no N(T).
+
+**Cited step.** Every closed subgroup of SU(2) is finite, lies in some N(T), or is
+SU(2). This classical theorem about Lie groups is cited, not proved: the
+repository has no real numbers. With the two facts above it gives that the closure
+of the group of g and h is SU(2), so braids of one Fibonacci qubit approximate
+every gate up to a global phase, the three-strand case of Freedman, Larsen and
+Wang, "The two-eigenvalue problem and density of Jones representation of braid
+groups" (Comm. Math. Phys. 2002).
+
 ## What is defined
 
 | Name | Meaning | File |
@@ -401,7 +437,8 @@ group on two strands is ℤ (`BraidGroup₂≅ℤ`).
 - The semidirect product as a group built on its own, with an isomorphism to the
   pure braid group. `pureSplitting` and `add-push` give the same content.
 - Generators and relations for the pure braid group.
-- That braid programs come as close as you like to every gate on the qubit.
+- The classification of the closed subgroups of SU(2), the cited step that turns
+  the two facts of `FibonacciDensity.agda` into density of the braid gates.
 - That the Bell gate and one-qubit gates together reach every gate on two qubits.
 - Any link with geometric braids or configuration spaces.
 - The case of zero strands (the numbering starts at one strand).

@@ -61,6 +61,12 @@ Reading order:
                             the F and R symbols of Fibonacci anyons satisfy the
                             pentagon and hexagon equations
     Braids.FibonacciTwists  their twists, S matrix and Verlinde formula
+    Braids.FibonacciInfinitelyManyGates
+                            the powers of σ₀σ₁⁻¹ are infinitely many different
+                            gates, even up to a phase
+    Braids.FibonacciDensity the squares of the two gates do not commute, so the
+                            braids approximate every gate on the qubit, by a cited
+                            theorem about SU(2)
 
 The theory is explained in docs/theory.md.
 -}
@@ -97,6 +103,8 @@ import Braids.YangBaxter
 import Braids.BellMatrix
 import Braids.FibonacciPentagonHexagon
 import Braids.FibonacciTwists
+import Braids.FibonacciInfinitelyManyGates
+import Braids.FibonacciDensity
 import Braids.GaussianBinomials
 import Braids.GaussSum
 open import Braids.Compile public using (clean ; clean-ok ; sameBraid ; sameBraid-ok ; shorten)
